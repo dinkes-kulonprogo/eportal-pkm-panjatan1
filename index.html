@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>e-Portal Digital · Dinas Kesehatan Kabupaten Kulon Progo</title>
-  <meta name="description" content="e-Portal Digital Dinas Kesehatan Kabupaten Kulon Progo">
-  <meta name="theme-color" content="#1f3a24">
+  <title>e-Portal Digital · Puskesmas Panjatan I</title>
+  <meta name="description" content="e-Portal Digital Puskesmas Panjatan I">
+  <meta name="theme-color" content="#155e63">
   <meta name="robots" content="noindex, nofollow">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
@@ -83,7 +83,7 @@
 <body>
   <div class="loader" id="splash">
     <div class="ld"><span class="ring"></span><span class="ring2"></span><span class="lg"><img src="icons/icon-192.png" alt=""></span></div>
-    <div class="ld-tx"><b>e-Portal Digital</b><small id="pesan">Dinas Kesehatan Kabupaten Kulon Progo</small></div>
+    <div class="ld-tx"><b>e-Portal Digital</b><small id="pesan">Puskesmas Panjatan I</small></div>
     <div class="bar" id="spin"><i></i></div>
     <button id="ulang" hidden>Coba lagi</button>
   </div>
@@ -123,7 +123,7 @@
     const GAS_URL = (window.EPORTAL_KONFIG && window.EPORTAL_KONFIG.GAS_URL) || "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec";
     // Warna utama bingkai (layar pembuka & penampil). Samakan dengan warna portal unit ini.
     // Dinkes #1f3a24 · puskesmas #155e63 · Labkesda #3b3f8f. Ubah juga theme_color & background_color di manifest.json.
-    const WARNA = "#1f3a24";
+    const WARNA = "#155e63";
 
   /* ===== Tema warna per unit. Satu warna utama (hex) diturunkan menjadi seluruh palet. ===== */
   const terapkanTema = function (hex) {
@@ -254,7 +254,7 @@
       if (dariApp && d.aksi === "appmap" && d.peta && typeof d.peta === "object") {
         const bersih = {}; Object.keys(d.peta).slice(0, 300).forEach(k => { const a = d.peta[k] || {};
           if (/^[a-z0-9][a-z0-9-]{1,29}$/.test(k) && /^[\w-]{20,120}$/.test(a.s || "") && (!a.d || /^[\w.-]{3,80}$/.test(a.d))) bersih[k] = { s: a.s, d: a.d || "", n: String(a.n || "").slice(0, 60) }; });
-        try { localStorage.setItem("eportal-apps", JSON.stringify(bersih)); } catch (x) {}
+        try { localStorage.setItem("eportal-apps-pkm-panjatan1", JSON.stringify(bersih)); } catch (x) {}
       }
       if (dariApp && d.aksi === "minta") { let t = null; try { t = localStorage.getItem(kunci); } catch (x) {} e.source.postMessage({ portal: 1, aksi: "token", kode: d.kode, token: t }, e.origin); }
       if (dariApp && e.source) portalWin = e.source;

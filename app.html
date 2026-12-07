@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Aplikasi · e-Portal Digital</title>
-  <meta name="theme-color" content="#1f3a24">
+  <meta name="theme-color" content="#155e63">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="icons/icon-192.png">
@@ -42,10 +42,10 @@
       var kode = "", h0 = location.hash.slice(1).split("&")[0];
       try { h0 = decodeURIComponent(h0).toLowerCase(); } catch (e) { h0 = ""; }
       if (/^[a-z0-9][a-z0-9-]{1,29}$/.test(h0) && !/=/.test(h0)) {
-        kode = h0; var peta = {}; try { peta = JSON.parse(localStorage.getItem("eportal-apps") || "{}") || {}; } catch (e) {}
+        kode = h0; var peta = {}; try { peta = JSON.parse(localStorage.getItem("eportal-apps-pkm-panjatan1") || "{}") || {}; } catch (e) {}
         var a = peta[kode];
         /* Dibuka dari portal: ID ikut di alamat (#kode&s=ID). Simpan ke daftar perangkat ini agar link pendek berikutnya langsung jalan. */
-        if (/^[\w-]{20,120}$/.test(s)) { if (!n && a && a.n) n = a.n; if (!a || a.s !== s) { peta[kode] = { s: s, d: d, n: n || (a && a.n) || "" }; try { localStorage.setItem("eportal-apps", JSON.stringify(peta)); } catch (e) {} } }
+        if (/^[\w-]{20,120}$/.test(s)) { if (!n && a && a.n) n = a.n; if (!a || a.s !== s) { peta[kode] = { s: s, d: d, n: n || (a && a.n) || "" }; try { localStorage.setItem("eportal-apps-pkm-panjatan1", JSON.stringify(peta)); } catch (e) {} } }
         else if (a && a.s) { s = a.s; d = a.d || ""; if (!n) n = a.n || ""; }
         else {
           document.getElementById("cincin").hidden = true; document.getElementById("judul").textContent = "Aplikasi “" + kode + "” belum dikenal di perangkat ini";
