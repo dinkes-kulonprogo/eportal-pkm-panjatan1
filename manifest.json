@@ -1,6 +1,6 @@
 {
   "name": "e-Portal Digital Puskesmas Panjatan I",
-  "short_name": "e-Portal Panjatan I",
+  "short_name": "Panjatan I",
   "description": "Portal digital: aplikasi, dokumen, link, jadwal, dan direktori unit dalam satu genggaman",
   "start_url": "./index.html",
   "scope": "./",
