@@ -1,0 +1,17 @@
+{
+  "name": "e-Portal Digital Dinas Kesehatan Kulon Progo",
+  "short_name": "e-Portal",
+  "description": "Portal digital: aplikasi, dokumen, link, jadwal, dan direktori unit dalam satu genggaman",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1f3a24",
+  "theme_color": "#1f3a24",
+  "lang": "id",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
