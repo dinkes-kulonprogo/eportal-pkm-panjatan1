@@ -1,6 +1,6 @@
 // Service worker: hanya menyimpan "bingkai" portal (ikon, halaman pembuka).
 // Isi portal & data selalu diambil langsung dari Apps Script, tidak disimpan di sini.
-const CACHE = "eportal-bingkai-pkm-panjatan1-v10";
+const CACHE = "eportal-bingkai-pkm-panjatan1-v11";
 const FILES = ["./", "./index.html", "./app.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/logo.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(
