@@ -90,8 +90,8 @@
   <iframe id="app" title="e-Portal Digital" allow="camera *; microphone *; geolocation *; clipboard-write *; fullscreen *; web-share *; display-capture *; autoplay *; local-network *; loopback-network *; local-network-access *" referrerpolicy="no-referrer"></iframe>
   <div class="macet" id="macet" hidden>
     <b>Portal belum terbuka?</b>
-    <span>Jaringan kantor atau Chrome mungkin memblokir koneksi ke Google Apps Script. Di Chrome PC: klik ikon di kiri alamat › <b>Setelan situs</b> › <b>Jaringan lokal</b> (Local network) › <b>Izinkan</b>, lalu muat ulang. Atau coba jaringan lain (mis. data HP).</span>
-    <div><button id="mUlang">Muat ulang</button><button id="mTutup" class="tipis">Tutup</button></div>
+    <span>Jaringan kantor atau Chrome mungkin memblokir koneksi ke Google Apps Script. Di Chrome PC: klik ikon di kiri alamat › <b>Setelan situs</b> › <b>Jaringan lokal</b> (Local network) › <b>Izinkan</b>, lalu muat ulang. Atau coba jaringan lain (mis. data HP). Muncul halaman Google "Sorry, unable to open the file"? Biasanya karena HP masuk ke beberapa akun Google: ketuk <b>Alamat cadangan</b>.</span>
+    <div><button id="mUlang">Muat ulang</button><button id="mAlt" class="tipis">Alamat cadangan</button><button id="mTutup" class="tipis">Tutup</button></div>
   </div>
   <div class="viewer" id="viewer" hidden>
     <div class="vbar">
@@ -144,18 +144,28 @@
 
     const app = document.getElementById("app"), splash = document.getElementById("splash");
     const pesan = document.getElementById("pesan"), spin = document.getElementById("spin"), ulang = document.getElementById("ulang");
+    /* v139: HP/PWA yang masuk ke beberapa akun Google kadang mendapat halaman Google "Sorry, unable to open the file at present"
+       (dialihkan ke /macros/u/1/…). Alamat cadangan /a/~/macros/… melewati pemilihan akun. Dicoba otomatis bila portal tidak memberi
+       tanda hidup, lalu diingat di perangkat ini bila berhasil. */
+    const GAS_ALT = GAS_URL.replace(/^https:[/][/]script[.]google[.]com[/]macros[/]/, "https:" + "//script.google.com/a/~/macros/");
+    const KUNCI_ALT = "eportal-alt-" + ((GAS_URL.match(/[/]s[/]([\w-]+)/) || [0, "x"])[1]).slice(-16);
+    let pakaiAlt = false, cobaAlt = false;
+    try { pakaiAlt = GAS_ALT !== GAS_URL && localStorage.getItem(KUNCI_ALT) === "1"; } catch (x) {}
     function muat() {
       if (!navigator.onLine) { pesan.textContent = "Tidak ada koneksi internet. Sambungkan lalu coba lagi."; spin.hidden = true; ulang.hidden = false; return; }
       pesan.textContent = "Memuat portal…"; spin.hidden = false; ulang.hidden = true;
-      app.src = GAS_URL;
+      app.src = pakaiAlt ? GAS_ALT : GAS_URL;
     }
     /* Bila portal tidak memberi tanda hidup (mis. diblokir jaringan / izin "Jaringan lokal" Chrome), tampilkan bantuan. */
     let portalHidup = false, cekT = null;
     const macet = document.getElementById("macet");
     document.getElementById("mUlang").onclick = () => { macet.hidden = true; app.classList.remove("siap"); splash.classList.remove("hilang"); app.src = "about:blank"; setTimeout(muat, 60); };
     document.getElementById("mTutup").onclick = () => { macet.hidden = true; };
+    document.getElementById("mAlt").onclick = () => { macet.hidden = true; cobaAlt = true; pakaiAlt = !pakaiAlt; app.classList.remove("siap"); splash.classList.remove("hilang"); app.src = "about:blank"; setTimeout(muat, 60); };
     app.addEventListener("load", () => { if (!app.src || app.src === "about:blank") return; app.classList.add("siap"); setTimeout(() => splash.classList.add("hilang"), 250);
-      clearTimeout(cekT); cekT = setTimeout(() => { if (!portalHidup) macet.hidden = false; }, 10000); });
+      clearTimeout(cekT);
+      if (!portalHidup && !pakaiAlt && !cobaAlt && GAS_ALT !== GAS_URL) { cekT = setTimeout(() => { if (portalHidup) return; cobaAlt = pakaiAlt = true; app.src = GAS_ALT; }, 7000); return; }
+      cekT = setTimeout(() => { if (portalHidup) return; macet.hidden = false; if (pakaiAlt) { pakaiAlt = false; try { localStorage.removeItem(KUNCI_ALT); } catch (x) {} } }, 10000); });
     ulang.addEventListener("click", muat);
     window.addEventListener("online", () => { if (!app.classList.contains("siap")) muat(); });
     muat();
@@ -242,6 +252,7 @@
     addEventListener("message", e => {
       const d = e.data;
       if (!d || !d.portal || !ASAL_OK(e.origin)) return;
+      if (!portalHidup && pakaiAlt) { try { localStorage.setItem(KUNCI_ALT, "1"); } catch (x) {} }
       portalHidup = true; macet.hidden = true;
       if (d.aksi === "ping" && e.source) e.source.postMessage({ portal: 1, aksi: "pong", alamat: location.origin + location.pathname.replace(/[^/]*$/, ""), pwa: statusPwa() }, "*");
       // Cadangan "ingat perangkat": token login portal disimpan juga di sini, agar tetap masuk
