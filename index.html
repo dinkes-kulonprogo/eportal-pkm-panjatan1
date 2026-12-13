@@ -206,6 +206,34 @@
     }
     document.getElementById("vLuar").addEventListener("click", bukaLuar);
     document.getElementById("vHintLuar").addEventListener("click", bukaLuar);
+    function mintaIzin(izin, kabar) {
+      /* Minta izin perangkat langsung saat app dibuka (di halaman GitHub = asal utama), sesuai kolom Izin perangkat.
+         Hanya bila browser belum memutuskan ("prompt"); izin di asal utama berlaku juga untuk app di dalam bingkai. */
+      var t = String(izin || "").toLowerCase(), lok = t.indexOf("lokasi") >= 0, kam = t.indexOf("kamera") >= 0, mik = t.indexOf("mikrofon") >= 0;
+      function cek(nama, minta, lanjut) {
+        if (!navigator.permissions || !navigator.permissions.query) { minta(lanjut); return; }
+        navigator.permissions.query({ name: nama }).then(function (p) {
+          if (p.state === "granted") { lanjut(); return; }
+          if (p.state === "denied") { kabar("ditolak", nama); lanjut(); return; }
+          minta(lanjut);
+        }, function () { minta(lanjut); });
+      }
+      function media(lanjut) {
+        if (!(kam || mik) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { lanjut(); return; }
+        cek(kam ? "camera" : "microphone", function (l) {
+          navigator.mediaDevices.getUserMedia({ video: kam, audio: mik }).then(function (s) { s.getTracks().forEach(function (x) { x.stop(); }); l(); },
+            function (e) { if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) kabar("ditolak", kam ? "camera" : "microphone"); l(); });
+        }, lanjut);
+      }
+      function lokasi(lanjut) {
+        if (!lok || !navigator.geolocation) { lanjut(); return; }
+        cek("geolocation", function (l) {
+          navigator.geolocation.getCurrentPosition(function () { l(); }, function (e) { if (e && e.code === 1) kabar("ditolak", "geolocation"); l(); }, { timeout: 20000, maximumAge: 600000 });
+        }, lanjut);
+      }
+      if (!lok && !kam && !mik) return;
+      lokasi(function () { media(function () { kabar("selesai"); }); });
+    }
     function bukaViewer(url, asli, judul, izin, sso) {
       vUrl = url; vSso = /^[\w-]{1,60}$/.test(sso || "") ? sso : "";
       document.getElementById("vJudul").textContent = judul || "Aplikasi";
@@ -218,6 +246,11 @@
         : "Halaman kosong atau minta login terus? Ketuk";
       /* v63: petunjuk "Buka di browser" hanya muncul bila app belum termuat setelah 12 detik (atau untuk app yang butuh izin perangkat). */
       vSiap = false; vIzin = izin || "";
+      /* Bingkai v13: izin perangkat diminta langsung di halaman GitHub (asal utama) saat app dibuka, sekali per sesi per app. */
+      if (izin) { let sk = "izin-" + String(url).slice(-40), sudah = false; try { sudah = !!sessionStorage.getItem(sk); sessionStorage.setItem(sk, "1"); } catch (x) {}
+        const NAMA = { geolocation: "lokasi", camera: "kamera", microphone: "mikrofon" }, tolak = [];
+        if (!sudah) mintaIzin(izin, (st, nm) => { if (st !== "ditolak") return; if (tolak.indexOf(NAMA[nm] || nm) < 0) tolak.push(NAMA[nm] || nm);
+          clearTimeout(hintT); document.getElementById("vHintTeks").textContent = "Izin " + tolak.join(" & ") + " ditolak. Ketuk ikon di kiri alamat › Izin › Izinkan, lalu muat ulang. Atau"; vHint.hidden = false; }); }
       hintT = setTimeout(() => { if (!izin && vSiap) return; vHint.hidden = false; hintT = setTimeout(() => vHint.hidden = true, izin ? 10000 : 8000); }, izin ? 1500 : 12000);
       viewer.hidden = false; vProg.hidden = false; pasangFrame(url);
       if (!history.state || !history.state.viewer) history.pushState({ viewer: 1 }, "");
