@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="../icons/icon-192.png">
-<!-- Dibuat otomatis oleh e-Portal (Admin > Aplikasi). Bingkai untuk app Apps Script: SIGAPV2. -->
+<!-- Dibuat otomatis oleh e-Portal (Admin > Aplikasi). Halaman app mandiri (tab sendiri): SIGAPV2. -->
 <style>
 :root{--b:#155e63}
 html,body{margin:0;height:100%;background:#f2f5f1;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -29,30 +29,57 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
 .bar{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
 .bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#7fd1a0,#e3a72f);animation:prog 1.2s ease-in-out infinite}
 @keyframes prog{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
-.loader a{border-radius:999px;padding:10px 18px;background:#fff;color:var(--b);font-weight:700;text-decoration:none}
+.loader a,.loader button{border-radius:999px;padding:10px 18px;background:#fff;color:var(--b);font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.loader .tb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.loader button{background:rgba(255,255,255,.16);color:#fff}
+.jalur{position:fixed;z-index:3;left:12px;right:12px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;
+  padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,30,24,.88);color:#fff;font-size:.82rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.jalur.izin{bottom:auto;top:calc(12px + env(safe-area-inset-top));z-index:4}.jalur.izin span{padding:4px 0}
+.jalur button{white-space:nowrap;flex:none;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--b)}.jalur button.x{background:transparent;color:#fff;padding:7px 9px}
 @media (prefers-reduced-motion: reduce){.ld .ring,.ld .ring2,.ld .lg,.bar i{animation:none}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="loader" id="muat">
-  <div class="ld"><span class="ring"></span><span class="ring2"></span><span class="lg"><img src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/23f0.webp" alt="⏰" onerror="this.replaceWith(this.alt)"></span></div>
+  <div class="ld"><span class="ring"></span><span class="ring2"></span><span class="lg"><img src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/1f9e9.webp" alt="🧩" onerror="this.replaceWith(this.alt)"></span></div>
   <div class="ld-tx"><b>SIGAPV2</b><small>Puskesmas Panjatan I</small></div>
   <div class="bar"><i></i></div>
-  <a id="langsung" hidden target="_top" rel="noopener">Buka langsung</a>
+  <div class="tb"><a id="langsung" hidden target="_top" rel="noopener">Buka langsung</a><button type="button" id="gantiJalur" hidden>Coba jalur lain</button></div>
 </div>
+<div class="jalur" id="jalur" hidden><span>Tidak terbuka?</span><button type="button" id="jalurYa">Coba jalur lain</button><button type="button" class="x" id="jalurX" aria-label="Tutup">✕</button></div>
 <iframe id="app" title="SIGAPV2" allow="camera *; microphone *; geolocation *; clipboard-write *; fullscreen *; web-share *; display-capture *; autoplay *; local-network *; loopback-network *; local-network-access *" referrerpolicy="no-referrer"></iframe>
 <script>
 (function () {
-  // Alamat memakai /a/~/ supaya HP yang login beberapa akun Google tidak dialihkan ke /u/1/ (galat "file tidak dapat dibuka")
-  var EXEC = "https://script.google.com/a/~/macros/s/AKfycbwV8-vBQeEjPYOx3BfVxmQMql1hsFDrk6oGZfwFjdoE-enB02IC1HfV0hZjOTM2etWU/exec";
+  var EXEC = "https://script.google.com/macros/s/AKfycbwV8-vBQeEjPYOx3BfVxmQMql1hsFDrk6oGZfwFjdoE-enB02IC1HfV0hZjOTM2etWU/exec";
   var h = new URLSearchParams(location.hash.slice(1)), c = new URLSearchParams(location.search), t = h.get("sso") || c.get("sso") || "";
   var q = /^[\w.-]{8,2000}$/.test(t) ? "?sso=" + t : "";
   if (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
-  var app = document.getElementById("app"), l = document.getElementById("langsung"); l.href = EXEC;
-  app.addEventListener("load", function () { app.className = "siap"; setTimeout(function () { document.getElementById("muat").className = "loader hilang"; }, 250); });
-  setTimeout(function () { if (app.className !== "siap") l.hidden = false; }, 12000);
-  app.src = EXEC + q;
+  /* Perangkat dengan beberapa akun Google kadang mendapat halaman "Maaf, file tidak dapat dibuka" (dialihkan ke /macros/u/1/).
+     Alamat https://script.google.com/a/~/macros/... melewati pemilihan akun dan dipakai LEBIH DULU. Alamat biasa hanya dipakai bila
+     pengguna memilih "Coba jalur lain" untuk app ini, atau bingkai portal di perangkat ini mendapati /a/~/ gagal. */
+  var ALT = EXEC.replace(/^https:[/][/]script[.]google[.]com[/]macros[/]/, "https:" + "//script.google.com/a/~/macros/");
+  var KUNCI = "eportal-alt-app-" + ((EXEC.match(/[/]s[/]([\w-]+)/) || [0, "x"])[1]).slice(-16);
+  function baca(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function biasaPortal() { var a = false, b = false; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i) || ""; if (k.indexOf("eportal-alt-") === 0 && k.indexOf("eportal-alt-app-") !== 0) { var v = localStorage.getItem(k); if (v === "1") a = true; if (v === "0") b = true; } } } catch (e) {} return b && !a; }
+  var pilih = baca(KUNCI), alt = ALT !== EXEC && (pilih === "1" || (pilih !== "0" && !biasaPortal()));
+  var app = document.getElementById("app"), l = document.getElementById("langsung"), gj = document.getElementById("gantiJalur"), jl = document.getElementById("jalur"), tJ = 0, siap = false;
+  function muat() {
+    var u = alt ? ALT : EXEC; l.href = u; siap = false; app.className = ""; document.getElementById("muat").className = "loader"; jl.hidden = true;
+    app.src = u + q; q = ""; /* tiket sso hanya sekali pakai */
+    setTimeout(function () { if (!siap) { l.hidden = false; gj.hidden = ALT === EXEC; } }, 12000);
+  }
+  function ganti() { alt = !alt; try { localStorage.setItem(KUNCI, alt ? "1" : "0"); } catch (e) {} app.src = "about:blank"; setTimeout(muat, 60); }
+  app.addEventListener("load", function () {
+    if (!app.src || app.src === "about:blank") return;
+    siap = true; app.className = "siap"; setTimeout(function () { document.getElementById("muat").className = "loader hilang"; }, 250);
+    /* Tawaran jalur lain: sebentar saja, sekali per sesi, dan tidak muncul lagi setelah pengguna memilih. */
+    var sk = "jalur-" + KUNCI, sudah = false; try { sudah = !!sessionStorage.getItem(sk); sessionStorage.setItem(sk, "1"); } catch (e) {}
+    if (ALT !== EXEC && baca(KUNCI) === null && !sudah) { clearTimeout(tJ); tJ = setTimeout(function () { jl.hidden = false; tJ = setTimeout(function () { jl.hidden = true; }, 9000); }, 2500); }
+  });
+  gj.onclick = ganti; document.getElementById("jalurYa").onclick = ganti;
+  var it = document.getElementById("izinTip"); if (it) { document.getElementById("izinX").onclick = function () { it.hidden = true; }; setTimeout(function () { it.hidden = true; }, 15000); }
+  document.getElementById("jalurX").onclick = function () { jl.hidden = true; clearTimeout(tJ); };
+  muat();
 })();
 </script>
 </body>
