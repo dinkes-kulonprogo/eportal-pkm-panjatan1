@@ -1,599 +1,196 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071a35">
-  <title>SIGAP Versi 2 | Radar & Presensi</title>
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: #071a35;
-    }
-
-    iframe {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #fff;
-    }
-
-    #loader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 22px;
-      background:
-        radial-gradient(circle at 15% 20%, rgba(38,132,220,.25), transparent 36%),
-        radial-gradient(circle at 85% 80%, rgba(218,174,91,.17), transparent 35%),
-        linear-gradient(135deg, #061329, #102e56 55%, #071a35);
-      transition: opacity .7s ease, visibility .7s ease;
-    }
-
-    #loader.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .ambient {
-      position: absolute;
-      width: 300px;
-      height: 300px;
-      border-radius: 50%;
-      background: rgba(38,132,220,.17);
-      filter: blur(85px);
-      animation: ambientMove 7s ease-in-out infinite alternate;
-    }
-
-    .ambient.one {
-      top: -100px;
-      left: -80px;
-    }
-
-    .ambient.two {
-      right: -100px;
-      bottom: -120px;
-      background: rgba(218,174,91,.14);
-      animation-delay: -3s;
-    }
-
-    .card {
-      position: relative;
-      width: 100%;
-      max-width: 430px;
-      padding: 40px 30px 32px;
-      text-align: center;
-      color: #fff;
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 27px;
-      background: rgba(8,29,57,.82);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 25px 80px rgba(0,0,0,.35);
-      overflow: hidden;
-    }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 15%;
-      width: 70%;
-      height: 2px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        #e7bd70,
-        #55baf0,
-        transparent
-      );
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 14px;
-      border-radius: 30px;
-      color: #c8def5;
-      background: rgba(255,255,255,.08);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 2px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #55dda9;
-      box-shadow: 0 0 12px #55dda9;
-      animation: blink 1.2s infinite;
-    }
-
-    h1 {
-      margin-top: 23px;
-      font-size: clamp(35px,7vw,46px);
-      font-weight: 900;
-      letter-spacing: 3px;
-      line-height: 1.1;
-    }
-
-    h1 span {
-      display: block;
-      margin-top: 8px;
-      color: #e8bd70;
-      font-size: clamp(20px,5vw,25px);
-      letter-spacing: 2px;
-    }
-
-    .subtitle {
-      margin-top: 15px;
-      color: #b0c5dc;
-      font-size: 12px;
-      line-height: 1.8;
-    }
-
-    /* RADAR VISUAL */
-
-    .radar-visual {
-      position: relative;
-      width: 190px;
-      height: 190px;
-      margin: 25px auto 20px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(22,94,145,.12);
-      overflow: hidden;
-    }
-
-    .radar-grid {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background:
-        linear-gradient(
-          90deg,
-          transparent 49.7%,
-          rgba(110,200,245,.2) 50%,
-          transparent 50.3%
-        ),
-        linear-gradient(
-          0deg,
-          transparent 49.7%,
-          rgba(110,200,245,.2) 50%,
-          transparent 50.3%
-        );
-    }
-
-    .radar-circle {
-      position: absolute;
-      border: 1px solid rgba(100,190,240,.32);
-      border-radius: 50%;
-    }
-
-    .circle-one {
-      width: 55px;
-      height: 55px;
-    }
-
-    .circle-two {
-      width: 110px;
-      height: 110px;
-    }
-
-    .circle-three {
-      width: 170px;
-      height: 170px;
-    }
-
-    .radar-sweep {
-      position: absolute;
-      inset: 10px;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        transparent 245deg,
-        rgba(70,210,180,.04) 275deg,
-        rgba(70,210,180,.48) 355deg,
-        transparent 360deg
-      );
-      animation: radarRotate 3s linear infinite;
-    }
-
-    .radar-cross {
-      position: absolute;
-      background: rgba(100,190,240,.18);
-    }
-
-    .radar-cross.horizontal {
-      width: 100%;
-      height: 1px;
-    }
-
-    .radar-cross.vertical {
-      height: 100%;
-      width: 1px;
-    }
-
-    .radar-center {
-      position: relative;
-      z-index: 5;
-      width: 58px;
-      height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 18px;
-      background: linear-gradient(145deg,#258fd0,#145b9b 65%,#a77b3e);
-      box-shadow: 0 0 30px rgba(55,166,230,.45);
-      animation: radarPulse 2s ease-in-out infinite;
-    }
-
-    .attendance-icon {
-      font-size: 28px;
-    }
-
-    .radar-point {
-      position: absolute;
-      z-index: 4;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #e8bd70;
-      box-shadow: 0 0 12px #e8bd70;
-      animation: pointBlink 1.5s infinite;
-    }
-
-    .point-one {
-      top: 42px;
-      left: 106px;
-    }
-
-    .point-two {
-      top: 94px;
-      right: 31px;
-      animation-delay: .4s;
-    }
-
-    .point-three {
-      bottom: 40px;
-      left: 48px;
-      animation-delay: .8s;
-    }
-
-    .point-four {
-      top: 68px;
-      left: 35px;
-      background: #5de6c0;
-      box-shadow: 0 0 12px #5de6c0;
-      animation-delay: 1.1s;
-    }
-
-    /* ATTENDANCE STATUS */
-
-    .attendance-status {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 7px;
-      margin: 0 auto 18px;
-    }
-
-    .status-chip {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 10px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 20px;
-      background: rgba(255,255,255,.05);
-      color: #c7d9eb;
-      font-size: 9px;
-      letter-spacing: .5px;
-    }
-
-    .chip-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #55dda9;
-      box-shadow: 0 0 8px #55dda9;
-    }
-
-    .chip-dot.gold {
-      background: #e8bd70;
-      box-shadow: 0 0 8px #e8bd70;
-    }
-
-    .wave {
-      height: 23px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      margin: 0 auto 15px;
-    }
-
-    .wave i {
-      display: block;
-      width: 3px;
-      height: 7px;
-      border-radius: 5px;
-      background: #65c9f3;
-      animation: wave 1s ease-in-out infinite;
-    }
-
-    .wave i:nth-child(2n) {
-      animation-delay: .15s;
-    }
-
-    .wave i:nth-child(3n) {
-      animation-delay: .3s;
-    }
-
-    .loading-text {
-      color: #e8bd70;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .description {
-      margin-top: 8px;
-      color: #9fb7d0;
-      font-size: 11px;
-    }
-
-    .progress {
-      width: 100%;
-      height: 4px;
-      margin-top: 23px;
-      overflow: hidden;
-      border-radius: 10px;
-      background: rgba(255,255,255,.12);
-    }
-
-    .progress-bar {
-      width: 35%;
-      height: 100%;
-      border-radius: 10px;
-      background: linear-gradient(
-        90deg,
-        #258fd0,
-        #65c9f3,
-        #e8bd70
-      );
-      animation: progress 2s ease-in-out infinite;
-    }
-
-    .footer {
-      margin-top: 22px;
-      color: #819bb7;
-      font-size: 9px;
-      letter-spacing: 1.5px;
-    }
-
-    /* ANIMATIONS */
-
-    @keyframes blink {
-      50% { opacity: .35; }
-    }
-
-    @keyframes radarRotate {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes radarPulse {
-      0%,100% {
-        transform: scale(1);
-        box-shadow: 0 0 20px rgba(55,166,230,.3);
-      }
-      50% {
-        transform: scale(1.1);
-        box-shadow: 0 0 40px rgba(55,166,230,.6);
-      }
-    }
-
-    @keyframes pointBlink {
-      0%,100% {
-        opacity: .4;
-        transform: scale(.7);
-      }
-      50% {
-        opacity: 1;
-        transform: scale(1.4);
-      }
-    }
-
-    @keyframes wave {
-      0%,100% { height: 6px; }
-      50% { height: 21px; }
-    }
-
-    @keyframes progress {
-      0% { transform: translateX(-110%); }
-      100% { transform: translateX(300%); }
-    }
-
-    @keyframes ambientMove {
-      from { transform: translate(0,0); }
-      to { transform: translate(45px,35px); }
-    }
-
-    @media (max-width:480px) {
-      .card {
-        padding: 34px 20px 27px;
-        border-radius: 23px;
-      }
-
-      .radar-visual {
-        width: 175px;
-        height: 175px;
-      }
-
-      .circle-three {
-        width: 158px;
-        height: 158px;
-      }
-
-      .attendance-status {
-        gap: 5px;
-      }
-
-      .status-chip {
-        padding: 6px 8px;
-        font-size: 8px;
-      }
-    }
-
-    @media (prefers-reduced-motion:reduce) {
-      *,*::before,*::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SIGAPV2 · e-Portal Digital</title>
+<meta name="theme-color" content="#155e63">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../icons/icon-192.png">
+<!-- Dibuat otomatis oleh e-Portal (Admin > Aplikasi). Bingkai untuk app Apps Script: SIGAPV2. -->
+<style>
+:root{--b:#155e63}
+html,body{margin:0;height:100%;background:#f2f5f1;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}iframe.siap{opacity:1}
+.loader{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;color:#fff;
+  background:var(--b);background:linear-gradient(140deg,color-mix(in srgb,var(--b) 55%,#000),var(--b) 40%,color-mix(in srgb,var(--b) 70%,#fff));transition:opacity .4s,visibility .4s}
+.loader.hilang{opacity:0;visibility:hidden;pointer-events:none}
+.ld{position:relative;width:104px;height:104px;display:grid;place-items:center}
+.ld .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#7fd1a0 75%,#e3a72f 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spin 1s linear infinite}
+.ld .ring2{position:absolute;inset:12px;border-radius:50%;border:2px dashed rgba(255,255,255,.18);animation:spin 6s linear infinite reverse}
+.ld .lg{width:60px;height:60px;border-radius:19px;display:grid;place-items:center;font-size:32px;line-height:1;background:rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.3);animation:denyut 1.6s ease-in-out infinite}
+.ld .lg img{width:44px;height:44px;object-fit:contain}
+.ld .lg.duo{position:relative;font-size:22px}.ld .lg.duo img{position:absolute;width:33px;height:33px}.ld .lg.duo .a{left:7px;top:7px}.ld .lg.duo .b{right:7px;bottom:7px}
+@keyframes denyut{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-tx b{display:block;font-size:1.1rem;font-weight:800}.ld-tx small{display:block;margin-top:4px;opacity:.75;font-size:.85rem}
+.bar{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#7fd1a0,#e3a72f);animation:prog 1.2s ease-in-out infinite}
+@keyframes prog{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.loader a{border-radius:999px;padding:10px 18px;background:#fff;color:var(--b);font-weight:700;text-decoration:none}
+@media (prefers-reduced-motion: reduce){.ld .ring,.ld .ring2,.ld .lg,.bar i{animation:none}}
+[hidden]{display:none!important}
+/* ---- layar scan wajah SIGAP (dijalankan di halaman ini karena Apps Script tidak mengizinkan kamera langsung) ---- */
+#sgScan{position:fixed;inset:0;z-index:9;background:#06141d;color:#fff;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:16px;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#sgScan .at{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center}
+#sgScan h2{margin:0;font-size:1.25rem;font-weight:700}
+#sgScan button{font:inherit;font-weight:600;border-radius:10px;border:1px solid #d9e3e9;background:#fff;color:#0f2a3a;min-height:40px;padding:0 16px;cursor:pointer}
+#sgScan .bk{position:relative;width:min(100%,420px);aspect-ratio:3/4;max-height:100%;border-radius:24px;overflow:hidden;background:#0d2533;align-self:center}
+#sgScan video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#sgScan .ov{position:absolute;inset:12% 16% 20%;border:3px dashed rgba(255,255,255,.7);border-radius:50%;transition:border-color .2s}
+#sgScan .ov.kena{border-color:#35d08f;border-style:solid}
+#sgScan .gr{position:absolute;left:16%;right:16%;top:12%;height:2px;background:#35d08f;box-shadow:0 0 12px #35d08f;animation:sgPindai 1.8s ease-in-out infinite}
+@keyframes sgPindai{0%,100%{top:12%}50%{top:78%}}
+#sgScan .bw{display:grid;gap:12px;justify-items:center;text-align:center;max-width:420px}
+#sgScan .bw p{margin:0;font-size:1rem;line-height:1.45}
+#sgScan .bw button{min-height:56px;font-size:1.05rem;padding:0 28px;background:#0a8a5a;border-color:#0a8a5a;color:#fff}
+@media (prefers-reduced-motion: reduce){#sgScan .gr{animation:none}}
+</style>
 </head>
-
 <body>
-
-  <!-- APLIKASI GOOGLE APPS SCRIPT -->
-  <iframe
-    id="app"
-    src="https://script.google.com/a/~/macros/s/AKfycbwV8-vBQeEjPYOx3BfVxmQMql1hsFDrk6oGZfwFjdoE-enB02IC1HfV0hZjOTM2etWU/exec"
-    allow="clipboard-read; clipboard-write; geolocation"
-    title="SIGAP Versi 2 - Radar dan Presensi">
-  </iframe>
-
-  <!-- LOADER -->
-  <div id="loader">
-
-    <div class="ambient one"></div>
-    <div class="ambient two"></div>
-
-    <div class="card">
-
-      <div class="eyebrow">
-        <span class="status-dot"></span>
-        RADAR & ATTENDANCE MONITORING
-      </div>
-
-      <h1>
-        SIGAP
-        <span>VERSI 2</span>
-      </h1>
-
-      <p class="subtitle">
-        Sistem Informasi Presensi dan Monitoring<br>
-        Presensi Digital • Pemantauan • Integrasi Data
-      </p>
-
-      <!-- RADAR -->
-      <div class="radar-visual">
-
-        <div class="radar-grid"></div>
-
-        <div class="radar-circle circle-one"></div>
-        <div class="radar-circle circle-two"></div>
-        <div class="radar-circle circle-three"></div>
-
-        <div class="radar-sweep"></div>
-
-        <div class="radar-cross horizontal"></div>
-        <div class="radar-cross vertical"></div>
-
-        <span class="radar-point point-one"></span>
-        <span class="radar-point point-two"></span>
-        <span class="radar-point point-three"></span>
-        <span class="radar-point point-four"></span>
-
-        <div class="radar-center">
-          <div class="attendance-icon">📋</div>
-        </div>
-
-      </div>
-
-      <!-- STATUS PRESENSI -->
-      <div class="attendance-status">
-        <div class="status-chip">
-          <span class="chip-dot"></span>
-          SYSTEM ONLINE
-        </div>
-
-        <div class="status-chip">
-          <span class="chip-dot gold"></span>
-          RADAR ACTIVE
-        </div>
-      </div>
-
-      <!-- GELOMBANG ANIMASI -->
-      <div class="wave">
-        <i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i><i></i><i></i>
-        <i></i><i></i><i></i>
-      </div>
-
-      <div class="loading-text">
-        Mengaktifkan Radar
-      </div>
-
-      <p class="description">
-        Memindai sistem dan menyiapkan layanan presensi...
-      </p>
-
-      <div class="progress">
-        <div class="progress-bar"></div>
-      </div>
-
-      <div class="footer">
-        SIGAP V2 • DIGITAL ATTENDANCE SYSTEM
-      </div>
-
-    </div>
-  </div>
-
-  <script>
-    const loader = document.getElementById("loader");
-    const app = document.getElementById("app");
-
-    let isHidden = false;
-
-    function hideLoader() {
-      if (isHidden) return;
-
-      isHidden = true;
-      loader.classList.add("hide");
+<div class="loader" id="muat">
+  <div class="ld"><span class="ring"></span><span class="ring2"></span><span class="lg"><img src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/23f0.webp" alt="⏰" onerror="this.replaceWith(this.alt)"></span></div>
+  <div class="ld-tx"><b>SIGAPV2</b><small>Puskesmas Panjatan I</small></div>
+  <div class="bar"><i></i></div>
+  <a id="langsung" hidden target="_top" rel="noopener">Buka langsung</a>
+</div>
+<iframe id="app" title="SIGAPV2" allow="camera *; microphone *; geolocation *; clipboard-write *; fullscreen *; web-share *; display-capture *; autoplay *; local-network *; loopback-network *; local-network-access *" referrerpolicy="no-referrer"></iframe>
+<script>
+(function () {
+  // Alamat memakai /a/~/ supaya HP yang login beberapa akun Google tidak dialihkan ke /u/1/ (galat "file tidak dapat dibuka")
+  var EXEC = "https://script.google.com/a/~/macros/s/AKfycbwV8-vBQeEjPYOx3BfVxmQMql1hsFDrk6oGZfwFjdoE-enB02IC1HfV0hZjOTM2etWU/exec";
+  var h = new URLSearchParams(location.hash.slice(1)), c = new URLSearchParams(location.search), t = h.get("sso") || c.get("sso") || "";
+  var q = /^[\w.-]{8,2000}$/.test(t) ? "?sso=" + t : "";
+  if (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+  var app = document.getElementById("app"), l = document.getElementById("langsung"); l.href = EXEC;
+  app.addEventListener("load", function () { app.className = "siap"; setTimeout(function () { document.getElementById("muat").className = "loader hilang"; }, 250); });
+  setTimeout(function () { if (app.className !== "siap") l.hidden = false; }, 12000);
+  app.src = EXEC + q;
+})();
+</script>
+<script>
+/* Jembatan kamera untuk SIGAP.
+   Apps Script tidak mengizinkan kamera langsung di dalam halamannya, jadi SIGAP meminta halaman ini membuka kamera,
+   memindai wajah, lalu mengirim hasilnya kembali. Halaman ini tidak menyimpan dan tidak mengirim foto ke mana pun selain ke SIGAP. */
+(function () {
+  var FACE = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15", faceSiap = null, sibuk = false;
+  function asalSah(o) { return o === location.origin || o === "https://script.google.com" || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o); }
+  function dariBingkai(w) { try { return !!w && w !== window && w.top === window; } catch (e) { return false; } }
+  function muatFace() {
+    if (!faceSiap) {
+      faceSiap = new Promise(function (ya, tidak) {
+        var s = document.createElement("script"); s.src = FACE + "/dist/face-api.js";
+        s.onload = ya; s.onerror = function () { tidak(new Error("gagal memuat")); }; document.head.appendChild(s);
+      }).then(function () {
+        var m = FACE + "/model";
+        return Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(m), faceapi.nets.faceLandmark68Net.loadFromUri(m), faceapi.nets.faceRecognitionNet.loadFromUri(m)]);
+      });
+      faceSiap.then(null, function () { faceSiap = null; });
     }
+    return faceSiap;
+  }
+  function bukaKamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject({ name: "TidakDidukung" });
+    return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(null, function (er) {
+      if (er && (er.name === "OverconstrainedError" || er.name === "NotFoundError" || er.name === "ConstraintNotSatisfiedError")) return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      throw er;
+    });
+  }
+  function galat(er) { return { name: er && er.name ? String(er.name) : "Galat", message: er && er.message ? String(er.message).substring(0, 120) : "" }; }
+  function teks(t) { return String(t === undefined || t === null ? "" : t).substring(0, 80); }
 
-    app.onload = function () {
-      setTimeout(hideLoader, 500);
-    };
+  function pindai(opsi) {
+    return new Promise(function (selesai, tolak) {
+      var d = document.createElement("div"), aliran = null, hidup = true, kumpul = [];
+      d.id = "sgScan";
+      d.innerHTML = '<div class="at"><h2></h2><button type="button" id="sgBatal">Batal</button></div>' +
+        '<div class="bk"><video playsinline muted autoplay></video><div class="ov"></div>' + (opsi.wajah ? '<div class="gr"></div>' : "") + "</div>" +
+        '<div class="bw"><p>Menyiapkan kamera...</p><button type="button" id="sgJepret" hidden>Ambil foto</button></div>';
+      d.querySelector("h2").textContent = teks(opsi.judul) || "Scan wajah";
+      document.body.appendChild(d);
+      var v = d.querySelector("video"), ov = d.querySelector(".ov"), st = d.querySelector(".bw p"), tb = d.querySelector("#sgJepret");
+      function tutup() { hidup = false; if (aliran) { var tr = aliran.getTracks(); for (var i = 0; i < tr.length; i++) tr[i].stop(); } if (d.parentNode) d.parentNode.removeChild(d); }
+      function status(t) { st.textContent = t; }
+      function jepret() {
+        var k = document.createElement("canvas"), g, baris = opsi.cap instanceof Array ? opsi.cap.slice(0, 5) : [], t = 15, i, tinggi;
+        k.width = 480; k.height = Math.round(480 * v.videoHeight / v.videoWidth);
+        g = k.getContext("2d"); g.drawImage(v, 0, 0, k.width, k.height);
+        if (baris.length) {
+          tinggi = baris.length * (t + 5) + 14;
+          g.fillStyle = "rgba(6,20,29,.72)"; g.fillRect(0, k.height - tinggi, k.width, tinggi);
+          g.fillStyle = "#fff"; g.font = "600 " + t + "px sans-serif"; g.textBaseline = "top";
+          for (i = 0; i < baris.length; i++) g.fillText(teks(baris[i]), 12, k.height - tinggi + 8 + i * (t + 5));
+        }
+        return k.toDataURL("image/jpeg", 0.7);
+      }
+      function jepretProfil() {
+        var sisi = Math.min(v.videoWidth, v.videoHeight), k = document.createElement("canvas"), u;
+        k.width = 256; k.height = 256;
+        k.getContext("2d").drawImage(v, (v.videoWidth - sisi) / 2, (v.videoHeight - sisi) / 2, sisi, sisi, 0, 0, 256, 256);
+        u = k.toDataURL("image/jpeg", 0.82);
+        return u.length <= 44000 ? u : k.toDataURL("image/jpeg", 0.6);
+      }
+      d.querySelector("#sgBatal").onclick = function () { tutup(); tolak({ batal: true }); };
+      bukaKamera().then(function (s) {
+        if (!hidup) { var tr = s.getTracks(); for (var i = 0; i < tr.length; i++) tr[i].stop(); return; }
+        aliran = s; v.srcObject = s;
+        if (!opsi.wajah) {
+          status("Arahkan kamera sehingga wajah dan lokasi kegiatan terlihat.");
+          tb.hidden = false;
+          tb.onclick = function () { if (!v.videoWidth) return; var f = jepret(); tutup(); selesai({ wajah: null, foto: f, profil: "" }); };
+          return;
+        }
+        status("Memuat pengenal wajah...");
+        muatFace().then(function () {
+          var perlu = Math.max(1, Math.min(8, parseInt(opsi.sampel, 10) || 3));
+          status("Posisikan wajah di dalam lingkaran.");
+          function putar() {
+            if (!hidup) return;
+            if (!v.videoWidth) { setTimeout(putar, 250); return; }
+            faceapi.detectSingleFace(v, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor().then(function (h) {
+              if (!hidup) return;
+              var bagus = h && h.detection.score >= 0.6 && h.detection.box.width >= v.videoWidth * 0.22;
+              ov.className = bagus ? "ov kena" : "ov";
+              if (bagus) { kumpul.push(h.descriptor); status("Tahan sebentar... " + kumpul.length + "/" + perlu); }
+              else { kumpul = []; status(h ? "Dekatkan wajah ke kamera." : "Wajah belum terlihat. Cari tempat yang lebih terang."); }
+              if (kumpul.length >= perlu) {
+                var rata = [], i, j, jm;
+                for (i = 0; i < 128; i++) { jm = 0; for (j = 0; j < kumpul.length; j++) jm += kumpul[j][i]; rata.push(jm / kumpul.length); }
+                var pr = jepretProfil(), f = jepret(); tutup(); selesai({ wajah: rata, foto: f, profil: pr });
+              } else setTimeout(putar, 250);
+            }, function () { setTimeout(putar, 500); });
+          }
+          putar();
+        }, function () { tutup(); tolak({ galat: { name: "PengenalWajah", message: "Pengenal wajah gagal dimuat. Periksa koneksi internet." } }); });
+      }, function (er) { tutup(); tolak({ galat: galat(er) }); });
+    });
+  }
 
-    // Pengaman jika pemuatan aplikasi terlalu lama
-    setTimeout(hideLoader, 10000);
-  </script>
-
+  window.addEventListener("message", function (ev) {
+    var m = ev.data;
+    if (!m || typeof m !== "object" || typeof m.sigap !== "string" || !asalSah(ev.origin) || !dariBingkai(ev.source)) return;
+    var asal = ev.origin && ev.origin !== "null" ? ev.origin : "*";
+    function balas(o) { o.sigap = "hasil"; o.id = m.id; try { ev.source.postMessage(o, asal); } catch (e) {} }
+    if (m.sigap === "halo") { try { ev.source.postMessage({ sigap: "siap", versi: 1 }, asal); } catch (e) {} return; }
+    if (m.sigap === "izin") {
+      if (!navigator.permissions || !navigator.permissions.query) { balas({ ok: true, status: "" }); return; }
+      try { navigator.permissions.query({ name: "camera" }).then(function (r) { balas({ ok: true, status: r.state }); }, function () { balas({ ok: true, status: "" }); }); } catch (e) { balas({ ok: true, status: "" }); }
+      return;
+    }
+    if (m.sigap === "kamera") {
+      bukaKamera().then(function (s) { var tr = s.getTracks(); for (var i = 0; i < tr.length; i++) tr[i].stop(); balas({ ok: true }); }, function (er) { balas({ ok: false, galat: galat(er) }); });
+      return;
+    }
+    if (m.sigap === "pindai") {
+      if (sibuk) { balas({ ok: false, galat: { name: "Sibuk", message: "Layar scan masih terbuka." } }); return; }
+      sibuk = true;
+      pindai(m.opsi && typeof m.opsi === "object" ? m.opsi : {}).then(function (h) { sibuk = false; balas({ ok: true, wajah: h.wajah, foto: h.foto, profil: h.profil }); },
+        function (x) { sibuk = false; balas(x && x.batal ? { ok: false, batal: true } : { ok: false, galat: (x && x.galat) || { name: "Galat" } }); });
+    }
+  });
+})();
+</script>
 </body>
 </html>
