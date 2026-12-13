@@ -29,167 +29,96 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
 .bar{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
 .bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#7fd1a0,#e3a72f);animation:prog 1.2s ease-in-out infinite}
 @keyframes prog{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
-.loader a{border-radius:999px;padding:10px 18px;background:#fff;color:var(--b);font-weight:700;text-decoration:none}
+.loader a,.loader button{border-radius:999px;padding:10px 18px;background:#fff;color:var(--b);font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.loader .tb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.loader button{background:rgba(255,255,255,.16);color:#fff}
+.jalur{position:fixed;z-index:3;left:12px;right:12px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;
+  padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,30,24,.88);color:#fff;font-size:.82rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.jalur.izin{bottom:auto;top:calc(12px + env(safe-area-inset-top));z-index:4}.jalur.izin span{padding:4px 0}
+.jalur button{white-space:nowrap;flex:none;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--b)}.jalur button.x{background:transparent;color:#fff;padding:7px 9px}
 @media (prefers-reduced-motion: reduce){.ld .ring,.ld .ring2,.ld .lg,.bar i{animation:none}}
 [hidden]{display:none!important}
-/* ---- layar scan wajah SIGAP (dijalankan di halaman ini karena Apps Script tidak mengizinkan kamera langsung) ---- */
-#sgScan{position:fixed;inset:0;z-index:9;background:#06141d;color:#fff;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:16px;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-#sgScan .at{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center}
-#sgScan h2{margin:0;font-size:1.25rem;font-weight:700}
-#sgScan button{font:inherit;font-weight:600;border-radius:10px;border:1px solid #d9e3e9;background:#fff;color:#0f2a3a;min-height:40px;padding:0 16px;cursor:pointer}
-#sgScan .bk{position:relative;width:min(100%,420px);aspect-ratio:3/4;max-height:100%;border-radius:24px;overflow:hidden;background:#0d2533;align-self:center}
-#sgScan video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-#sgScan .ov{position:absolute;inset:12% 16% 20%;border:3px dashed rgba(255,255,255,.7);border-radius:50%;transition:border-color .2s}
-#sgScan .ov.kena{border-color:#35d08f;border-style:solid}
-#sgScan .gr{position:absolute;left:16%;right:16%;top:12%;height:2px;background:#35d08f;box-shadow:0 0 12px #35d08f;animation:sgPindai 1.8s ease-in-out infinite}
-@keyframes sgPindai{0%,100%{top:12%}50%{top:78%}}
-#sgScan .bw{display:grid;gap:12px;justify-items:center;text-align:center;max-width:420px}
-#sgScan .bw p{margin:0;font-size:1rem;line-height:1.45}
-#sgScan .bw button{min-height:56px;font-size:1.05rem;padding:0 28px;background:#0a8a5a;border-color:#0a8a5a;color:#fff}
-@media (prefers-reduced-motion: reduce){#sgScan .gr{animation:none}}
 </style>
 </head>
 <body>
 <div class="loader" id="muat">
-  <div class="ld"><span class="ring"></span><span class="ring2"></span><span class="lg"><img src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/23f0.webp" alt="⏰" onerror="this.replaceWith(this.alt)"></span></div>
+  <div class="ld"><span class="ring"></span><span class="ring2"></span><span class="lg"><img src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/1f9e9.webp" alt="🧩" onerror="this.replaceWith(this.alt)"></span></div>
   <div class="ld-tx"><b>SIGAPV2</b><small>Puskesmas Panjatan I</small></div>
   <div class="bar"><i></i></div>
-  <a id="langsung" hidden target="_top" rel="noopener">Buka langsung</a>
+  <div class="tb"><a id="langsung" hidden target="_top" rel="noopener">Buka langsung</a><button type="button" id="gantiJalur" hidden>Coba jalur lain</button></div>
 </div>
+<div class="jalur" id="jalur" hidden><span>Tidak terbuka?</span><button type="button" id="jalurYa">Coba jalur lain</button><button type="button" class="x" id="jalurX" aria-label="Tutup">✕</button></div>
 <iframe id="app" title="SIGAPV2" allow="camera *; microphone *; geolocation *; clipboard-write *; fullscreen *; web-share *; display-capture *; autoplay *; local-network *; loopback-network *; local-network-access *" referrerpolicy="no-referrer"></iframe>
 <script>
 (function () {
-  // Alamat memakai /a/~/ supaya HP yang login beberapa akun Google tidak dialihkan ke /u/1/ (galat "file tidak dapat dibuka")
-  var EXEC = "https://script.google.com/a/~/macros/s/AKfycbwV8-vBQeEjPYOx3BfVxmQMql1hsFDrk6oGZfwFjdoE-enB02IC1HfV0hZjOTM2etWU/exec";
+  var EXEC = "https://script.google.com/macros/s/AKfycbwV8-vBQeEjPYOx3BfVxmQMql1hsFDrk6oGZfwFjdoE-enB02IC1HfV0hZjOTM2etWU/exec";
   var h = new URLSearchParams(location.hash.slice(1)), c = new URLSearchParams(location.search), t = h.get("sso") || c.get("sso") || "";
   var q = /^[\w.-]{8,2000}$/.test(t) ? "?sso=" + t : "";
   if (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
-  var app = document.getElementById("app"), l = document.getElementById("langsung"); l.href = EXEC;
-  app.addEventListener("load", function () { app.className = "siap"; setTimeout(function () { document.getElementById("muat").className = "loader hilang"; }, 250); });
-  setTimeout(function () { if (app.className !== "siap") l.hidden = false; }, 12000);
-  app.src = EXEC + q;
-})();
-</script>
-<script>
-/* Jembatan kamera untuk SIGAP.
-   Apps Script tidak mengizinkan kamera langsung di dalam halamannya, jadi SIGAP meminta halaman ini membuka kamera,
-   memindai wajah, lalu mengirim hasilnya kembali. Halaman ini tidak menyimpan dan tidak mengirim foto ke mana pun selain ke SIGAP. */
-(function () {
-  var FACE = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15", faceSiap = null, sibuk = false;
-  function asalSah(o) { return o === location.origin || o === "https://script.google.com" || /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(o); }
-  function dariBingkai(w) { try { return !!w && w !== window && w.top === window; } catch (e) { return false; } }
-  function muatFace() {
-    if (!faceSiap) {
-      faceSiap = new Promise(function (ya, tidak) {
-        var s = document.createElement("script"); s.src = FACE + "/dist/face-api.js";
-        s.onload = ya; s.onerror = function () { tidak(new Error("gagal memuat")); }; document.head.appendChild(s);
-      }).then(function () {
-        var m = FACE + "/model";
-        return Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(m), faceapi.nets.faceLandmark68Net.loadFromUri(m), faceapi.nets.faceRecognitionNet.loadFromUri(m)]);
-      });
-      faceSiap.then(null, function () { faceSiap = null; });
-    }
-    return faceSiap;
+  /* Perangkat dengan beberapa akun Google kadang mendapat halaman "Maaf, file tidak dapat dibuka" (dialihkan ke /macros/u/1/).
+     Alamat https://script.google.com/a/~/macros/... melewati pemilihan akun dan dipakai LEBIH DULU. Alamat biasa hanya dipakai bila
+     pengguna memilih "Coba jalur lain" untuk app ini, atau bingkai portal di perangkat ini mendapati /a/~/ gagal. */
+  var ALT = EXEC.replace(/^https:[/][/]script[.]google[.]com[/]macros[/]/, "https:" + "//script.google.com/a/~/macros/");
+  var KUNCI = "eportal-alt-app-" + ((EXEC.match(/[/]s[/]([\w-]+)/) || [0, "x"])[1]).slice(-16);
+  function baca(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function biasaPortal() { var a = false, b = false; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i) || ""; if (k.indexOf("eportal-alt-") === 0 && k.indexOf("eportal-alt-app-") !== 0) { var v = localStorage.getItem(k); if (v === "1") a = true; if (v === "0") b = true; } } } catch (e) {} return b && !a; }
+  var pilih = baca(KUNCI), alt = ALT !== EXEC && (pilih === "1" || (pilih !== "0" && !biasaPortal()));
+  var app = document.getElementById("app"), l = document.getElementById("langsung"), gj = document.getElementById("gantiJalur"), jl = document.getElementById("jalur"), tJ = 0, siap = false;
+  function muat() {
+    var u = alt ? ALT : EXEC; l.href = u; siap = false; app.className = ""; document.getElementById("muat").className = "loader"; jl.hidden = true;
+    app.src = u + q; q = ""; /* tiket sso hanya sekali pakai */
+    setTimeout(function () { if (!siap) { l.hidden = false; gj.hidden = ALT === EXEC; } }, 12000);
   }
-  function bukaKamera() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject({ name: "TidakDidukung" });
-    return navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(null, function (er) {
-      if (er && (er.name === "OverconstrainedError" || er.name === "NotFoundError" || er.name === "ConstraintNotSatisfiedError")) return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      throw er;
-    });
-  }
-  function galat(er) { return { name: er && er.name ? String(er.name) : "Galat", message: er && er.message ? String(er.message).substring(0, 120) : "" }; }
-  function teks(t) { return String(t === undefined || t === null ? "" : t).substring(0, 80); }
-
-  function pindai(opsi) {
-    return new Promise(function (selesai, tolak) {
-      var d = document.createElement("div"), aliran = null, hidup = true, kumpul = [];
-      d.id = "sgScan";
-      d.innerHTML = '<div class="at"><h2></h2><button type="button" id="sgBatal">Batal</button></div>' +
-        '<div class="bk"><video playsinline muted autoplay></video><div class="ov"></div>' + (opsi.wajah ? '<div class="gr"></div>' : "") + "</div>" +
-        '<div class="bw"><p>Menyiapkan kamera...</p><button type="button" id="sgJepret" hidden>Ambil foto</button></div>';
-      d.querySelector("h2").textContent = teks(opsi.judul) || "Scan wajah";
-      document.body.appendChild(d);
-      var v = d.querySelector("video"), ov = d.querySelector(".ov"), st = d.querySelector(".bw p"), tb = d.querySelector("#sgJepret");
-      function tutup() { hidup = false; if (aliran) { var tr = aliran.getTracks(); for (var i = 0; i < tr.length; i++) tr[i].stop(); } if (d.parentNode) d.parentNode.removeChild(d); }
-      function status(t) { st.textContent = t; }
-      function jepret() {
-        var k = document.createElement("canvas"), g, baris = opsi.cap instanceof Array ? opsi.cap.slice(0, 5) : [], t = 15, i, tinggi;
-        k.width = 480; k.height = Math.round(480 * v.videoHeight / v.videoWidth);
-        g = k.getContext("2d"); g.drawImage(v, 0, 0, k.width, k.height);
-        if (baris.length) {
-          tinggi = baris.length * (t + 5) + 14;
-          g.fillStyle = "rgba(6,20,29,.72)"; g.fillRect(0, k.height - tinggi, k.width, tinggi);
-          g.fillStyle = "#fff"; g.font = "600 " + t + "px sans-serif"; g.textBaseline = "top";
-          for (i = 0; i < baris.length; i++) g.fillText(teks(baris[i]), 12, k.height - tinggi + 8 + i * (t + 5));
-        }
-        return k.toDataURL("image/jpeg", 0.7);
-      }
-      function jepretProfil() {
-        var sisi = Math.min(v.videoWidth, v.videoHeight), k = document.createElement("canvas"), u;
-        k.width = 256; k.height = 256;
-        k.getContext("2d").drawImage(v, (v.videoWidth - sisi) / 2, (v.videoHeight - sisi) / 2, sisi, sisi, 0, 0, 256, 256);
-        u = k.toDataURL("image/jpeg", 0.82);
-        return u.length <= 44000 ? u : k.toDataURL("image/jpeg", 0.6);
-      }
-      d.querySelector("#sgBatal").onclick = function () { tutup(); tolak({ batal: true }); };
-      bukaKamera().then(function (s) {
-        if (!hidup) { var tr = s.getTracks(); for (var i = 0; i < tr.length; i++) tr[i].stop(); return; }
-        aliran = s; v.srcObject = s;
-        if (!opsi.wajah) {
-          status("Arahkan kamera sehingga wajah dan lokasi kegiatan terlihat.");
-          tb.hidden = false;
-          tb.onclick = function () { if (!v.videoWidth) return; var f = jepret(); tutup(); selesai({ wajah: null, foto: f, profil: "" }); };
-          return;
-        }
-        status("Memuat pengenal wajah...");
-        muatFace().then(function () {
-          var perlu = Math.max(1, Math.min(8, parseInt(opsi.sampel, 10) || 3));
-          status("Posisikan wajah di dalam lingkaran.");
-          function putar() {
-            if (!hidup) return;
-            if (!v.videoWidth) { setTimeout(putar, 250); return; }
-            faceapi.detectSingleFace(v, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor().then(function (h) {
-              if (!hidup) return;
-              var bagus = h && h.detection.score >= 0.6 && h.detection.box.width >= v.videoWidth * 0.22;
-              ov.className = bagus ? "ov kena" : "ov";
-              if (bagus) { kumpul.push(h.descriptor); status("Tahan sebentar... " + kumpul.length + "/" + perlu); }
-              else { kumpul = []; status(h ? "Dekatkan wajah ke kamera." : "Wajah belum terlihat. Cari tempat yang lebih terang."); }
-              if (kumpul.length >= perlu) {
-                var rata = [], i, j, jm;
-                for (i = 0; i < 128; i++) { jm = 0; for (j = 0; j < kumpul.length; j++) jm += kumpul[j][i]; rata.push(jm / kumpul.length); }
-                var pr = jepretProfil(), f = jepret(); tutup(); selesai({ wajah: rata, foto: f, profil: pr });
-              } else setTimeout(putar, 250);
-            }, function () { setTimeout(putar, 500); });
-          }
-          putar();
-        }, function () { tutup(); tolak({ galat: { name: "PengenalWajah", message: "Pengenal wajah gagal dimuat. Periksa koneksi internet." } }); });
-      }, function (er) { tutup(); tolak({ galat: galat(er) }); });
-    });
-  }
-
-  window.addEventListener("message", function (ev) {
-    var m = ev.data;
-    if (!m || typeof m !== "object" || typeof m.sigap !== "string" || !asalSah(ev.origin) || !dariBingkai(ev.source)) return;
-    var asal = ev.origin && ev.origin !== "null" ? ev.origin : "*";
-    function balas(o) { o.sigap = "hasil"; o.id = m.id; try { ev.source.postMessage(o, asal); } catch (e) {} }
-    if (m.sigap === "halo") { try { ev.source.postMessage({ sigap: "siap", versi: 1 }, asal); } catch (e) {} return; }
-    if (m.sigap === "izin") {
-      if (!navigator.permissions || !navigator.permissions.query) { balas({ ok: true, status: "" }); return; }
-      try { navigator.permissions.query({ name: "camera" }).then(function (r) { balas({ ok: true, status: r.state }); }, function () { balas({ ok: true, status: "" }); }); } catch (e) { balas({ ok: true, status: "" }); }
-      return;
-    }
-    if (m.sigap === "kamera") {
-      bukaKamera().then(function (s) { var tr = s.getTracks(); for (var i = 0; i < tr.length; i++) tr[i].stop(); balas({ ok: true }); }, function (er) { balas({ ok: false, galat: galat(er) }); });
-      return;
-    }
-    if (m.sigap === "pindai") {
-      if (sibuk) { balas({ ok: false, galat: { name: "Sibuk", message: "Layar scan masih terbuka." } }); return; }
-      sibuk = true;
-      pindai(m.opsi && typeof m.opsi === "object" ? m.opsi : {}).then(function (h) { sibuk = false; balas({ ok: true, wajah: h.wajah, foto: h.foto, profil: h.profil }); },
-        function (x) { sibuk = false; balas(x && x.batal ? { ok: false, batal: true } : { ok: false, galat: (x && x.galat) || { name: "Galat" } }); });
-    }
+  function ganti() { alt = !alt; try { localStorage.setItem(KUNCI, alt ? "1" : "0"); } catch (e) {} app.src = "about:blank"; setTimeout(muat, 60); }
+  app.addEventListener("load", function () {
+    if (!app.src || app.src === "about:blank") return;
+    siap = true; app.className = "siap"; setTimeout(function () { document.getElementById("muat").className = "loader hilang"; }, 250);
+    /* Tawaran jalur lain: sebentar saja, sekali per sesi, dan tidak muncul lagi setelah pengguna memilih. */
+    var sk = "jalur-" + KUNCI, sudah = false; try { sudah = !!sessionStorage.getItem(sk); sessionStorage.setItem(sk, "1"); } catch (e) {}
+    if (ALT !== EXEC && baca(KUNCI) === null && !sudah) { clearTimeout(tJ); tJ = setTimeout(function () { jl.hidden = false; tJ = setTimeout(function () { jl.hidden = true; }, 9000); }, 2500); }
   });
+  gj.onclick = ganti; document.getElementById("jalurYa").onclick = ganti;
+  var it = document.getElementById("izinTip"), tutupIt = 0;
+  if (it) { document.getElementById("izinX").onclick = function () { it.hidden = true; clearTimeout(tutupIt); };
+    var NAMA_IZIN = { geolocation: "lokasi", camera: "kamera", microphone: "mikrofon" }, ditolak = [];
+    /* v165: izin diminta langsung (sekali per sesi per app). Ditolak: petunjuk cara membuka izin, tetap tampil. */
+    function mintaIzin(izin, kabar) {
+      /* Minta izin perangkat langsung saat app dibuka (di halaman GitHub = asal utama), sesuai kolom Izin perangkat.
+         Hanya bila browser belum memutuskan ("prompt"); izin di asal utama berlaku juga untuk app di dalam bingkai. */
+      var t = String(izin || "").toLowerCase(), lok = t.indexOf("lokasi") >= 0, kam = t.indexOf("kamera") >= 0, mik = t.indexOf("mikrofon") >= 0;
+      function cek(nama, minta, lanjut) {
+        if (!navigator.permissions || !navigator.permissions.query) { minta(lanjut); return; }
+        navigator.permissions.query({ name: nama }).then(function (p) {
+          if (p.state === "granted") { lanjut(); return; }
+          if (p.state === "denied") { kabar("ditolak", nama); lanjut(); return; }
+          minta(lanjut);
+        }, function () { minta(lanjut); });
+      }
+      function media(lanjut) {
+        if (!(kam || mik) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { lanjut(); return; }
+        cek(kam ? "camera" : "microphone", function (l) {
+          navigator.mediaDevices.getUserMedia({ video: kam, audio: mik }).then(function (s) { s.getTracks().forEach(function (x) { x.stop(); }); l(); },
+            function (e) { if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) kabar("ditolak", kam ? "camera" : "microphone"); l(); });
+        }, lanjut);
+      }
+      function lokasi(lanjut) {
+        if (!lok || !navigator.geolocation) { lanjut(); return; }
+        cek("geolocation", function (l) {
+          navigator.geolocation.getCurrentPosition(function () { l(); }, function (e) { if (e && e.code === 1) kabar("ditolak", "geolocation"); l(); }, { timeout: 20000, maximumAge: 600000 });
+        }, lanjut);
+      }
+      if (!lok && !kam && !mik) return;
+      lokasi(function () { media(function () { kabar("selesai"); }); });
+    }
+    var skI = "izin-" + KUNCI, sudahI = false; try { sudahI = !!sessionStorage.getItem(skI); sessionStorage.setItem(skI, "1"); } catch (e) {}
+    if (!sudahI) mintaIzin("", function (st, nm) {
+      if (st === "ditolak") { if (ditolak.indexOf(NAMA_IZIN[nm] || nm) < 0) ditolak.push(NAMA_IZIN[nm] || nm); clearTimeout(tutupIt); it.hidden = false;
+        document.getElementById("izinTeks").textContent = "Izin " + ditolak.join(" & ") + " ditolak. Ketuk ikon di kiri alamat (gembok/setelan) › Izin › Izinkan, lalu muat ulang."; }
+      if (st === "selesai" && !ditolak.length) tutupIt = setTimeout(function () { it.hidden = true; }, 2500);
+    });
+    else tutupIt = setTimeout(function () { it.hidden = true; }, 8000);
+  }
+  document.getElementById("jalurX").onclick = function () { jl.hidden = true; clearTimeout(tJ); };
+  muat();
 })();
 </script>
 </body>
