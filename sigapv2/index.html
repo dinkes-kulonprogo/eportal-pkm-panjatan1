@@ -54,7 +54,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
   var h = new URLSearchParams(location.hash.slice(1)), c = new URLSearchParams(location.search), t = h.get("sso") || c.get("sso") || "";
   var q = /^[\w.-]{8,2000}$/.test(t) ? "?sso=" + t : "";
   /* Tautan persetujuan SIGAP dari WhatsApp: ?setuju=<token> diteruskan ke web app (tetap terbawa saat ganti jalur). */
-  var st = c.get("setuju") || h.get("setuju") || "", qs = /^[\w=-]{8,400}\.[a-f0-9]{64}$/.test(st) ? "setuju=" + st : "";
+  var st = c.get("setuju") || h.get("setuju") || "", qs = /^(?:[\w=-]{8,400}\.[a-f0-9]{64}|[A-Za-z0-9]{12})$/.test(st) ? "setuju=" + st : "";
   if (t || st) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   /* Perangkat dengan beberapa akun Google kadang mendapat halaman "Maaf, file tidak dapat dibuka" (dialihkan ke /macros/u/1/).
      Alamat https://script.google.com/a/~/macros/... melewati pemilihan akun dan dipakai LEBIH DULU. Alamat biasa hanya dipakai bila
