@@ -33,6 +33,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
 .loader .tb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.loader button{background:rgba(255,255,255,.16);color:#fff}
 .jalur{position:fixed;z-index:3;left:12px;right:12px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;
   padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,30,24,.88);color:#fff;font-size:.82rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.jalur.izin{bottom:auto;top:calc(12px + env(safe-area-inset-top));z-index:4}.jalur.izin span{padding:4px 0}
 .jalur button{white-space:nowrap;flex:none;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--b)}.jalur button.x{background:transparent;color:#fff;padding:7px 9px}
 @media (prefers-reduced-motion: reduce){.ld .ring,.ld .ring2,.ld .lg,.bar i{animation:none}}
 [hidden]{display:none!important}
@@ -49,10 +50,12 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
 <iframe id="app" title="DashboardCKG" allow="camera *; microphone *; geolocation *; clipboard-write *; fullscreen *; web-share *; display-capture *; autoplay *; local-network *; loopback-network *; local-network-access *" referrerpolicy="no-referrer"></iframe>
 <script>
 (function () {
-  var EXEC = "https://script.google.com/macros/s/AKfycbzaZy4o4iXVBukIOJMMtWa6PbykuK7IAxiozFkRmUjgFcHcVoN0UvMeQ_bUTmm0X7ee8w/exec";
+  var EXEC = "https://script.google.com/macros/s/AKfycby86MKgwpk7kdVLOZATzQw3zX4tddNT6Q65J3P52Z2Y1SZNCnSD9mbQBwzeJ1yqPO9Y/exec";
   var h = new URLSearchParams(location.hash.slice(1)), c = new URLSearchParams(location.search), t = h.get("sso") || c.get("sso") || "";
   var q = /^[\w.-]{8,2000}$/.test(t) ? "?sso=" + t : "";
-  if (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+  /* Tautan persetujuan dari WhatsApp (mis. SIGAP): ?setuju=<token> diteruskan ke app (tetap terbawa saat ganti jalur). */
+  var st = c.get("setuju") || h.get("setuju") || "", qs = /^(?:[\w=-]{8,400}\.[a-f0-9]{64}|[A-Za-z0-9]{12})$/.test(st) ? "setuju=" + st : "";
+  if (t || st) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   /* Perangkat dengan beberapa akun Google kadang mendapat halaman "Maaf, file tidak dapat dibuka" (dialihkan ke /macros/u/1/).
      Alamat https://script.google.com/a/~/macros/... melewati pemilihan akun dan dipakai LEBIH DULU. Alamat biasa hanya dipakai bila
      pengguna memilih "Coba jalur lain" untuk app ini, atau bingkai portal di perangkat ini mendapati /a/~/ gagal. */
@@ -64,7 +67,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
   var app = document.getElementById("app"), l = document.getElementById("langsung"), gj = document.getElementById("gantiJalur"), jl = document.getElementById("jalur"), tJ = 0, siap = false;
   function muat() {
     var u = alt ? ALT : EXEC; l.href = u; siap = false; app.className = ""; document.getElementById("muat").className = "loader"; jl.hidden = true;
-    app.src = u + q; q = ""; /* tiket sso hanya sekali pakai */
+    app.src = u + (q ? q + (qs ? "&" + qs : "") : (qs ? "?" + qs : "")); q = ""; /* tiket sso hanya sekali pakai */
     setTimeout(function () { if (!siap) { l.hidden = false; gj.hidden = ALT === EXEC; } }, 12000);
   }
   function ganti() { alt = !alt; try { localStorage.setItem(KUNCI, alt ? "1" : "0"); } catch (e) {} app.src = "about:blank"; setTimeout(muat, 60); }
@@ -76,6 +79,46 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
     if (ALT !== EXEC && baca(KUNCI) === null && !sudah) { clearTimeout(tJ); tJ = setTimeout(function () { jl.hidden = false; tJ = setTimeout(function () { jl.hidden = true; }, 9000); }, 2500); }
   });
   gj.onclick = ganti; document.getElementById("jalurYa").onclick = ganti;
+  var it = document.getElementById("izinTip"), tutupIt = 0;
+  if (it) { document.getElementById("izinX").onclick = function () { it.hidden = true; clearTimeout(tutupIt); };
+    var NAMA_IZIN = { geolocation: "lokasi", camera: "kamera", microphone: "mikrofon" }, ditolak = [];
+    /* v165: izin diminta langsung (sekali per sesi per app). Ditolak: petunjuk cara membuka izin, tetap tampil. */
+    function mintaIzin(izin, kabar) {
+      /* Minta izin perangkat langsung saat app dibuka (di halaman GitHub = asal utama), sesuai kolom Izin perangkat.
+         Hanya bila browser belum memutuskan ("prompt"); izin di asal utama berlaku juga untuk app di dalam bingkai. */
+      var t = String(izin || "").toLowerCase(), lok = t.indexOf("lokasi") >= 0, kam = t.indexOf("kamera") >= 0, mik = t.indexOf("mikrofon") >= 0;
+      function cek(nama, minta, lanjut) {
+        if (!navigator.permissions || !navigator.permissions.query) { minta(lanjut); return; }
+        navigator.permissions.query({ name: nama }).then(function (p) {
+          if (p.state === "granted") { lanjut(); return; }
+          if (p.state === "denied") { kabar("ditolak", nama); lanjut(); return; }
+          minta(lanjut);
+        }, function () { minta(lanjut); });
+      }
+      function media(lanjut) {
+        if (!(kam || mik) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { lanjut(); return; }
+        cek(kam ? "camera" : "microphone", function (l) {
+          navigator.mediaDevices.getUserMedia({ video: kam, audio: mik }).then(function (s) { s.getTracks().forEach(function (x) { x.stop(); }); l(); },
+            function (e) { if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) kabar("ditolak", kam ? "camera" : "microphone"); l(); });
+        }, lanjut);
+      }
+      function lokasi(lanjut) {
+        if (!lok || !navigator.geolocation) { lanjut(); return; }
+        cek("geolocation", function (l) {
+          navigator.geolocation.getCurrentPosition(function () { l(); }, function (e) { if (e && e.code === 1) kabar("ditolak", "geolocation"); l(); }, { timeout: 20000, maximumAge: 600000 });
+        }, lanjut);
+      }
+      if (!lok && !kam && !mik) return;
+      lokasi(function () { media(function () { kabar("selesai"); }); });
+    }
+    var skI = "izin-" + KUNCI, sudahI = false; try { sudahI = !!sessionStorage.getItem(skI); sessionStorage.setItem(skI, "1"); } catch (e) {}
+    if (!sudahI) mintaIzin("", function (st, nm) {
+      if (st === "ditolak") { if (ditolak.indexOf(NAMA_IZIN[nm] || nm) < 0) ditolak.push(NAMA_IZIN[nm] || nm); clearTimeout(tutupIt); it.hidden = false;
+        document.getElementById("izinTeks").textContent = "Izin " + ditolak.join(" & ") + " ditolak. Ketuk ikon di kiri alamat (gembok/setelan) › Izin › Izinkan, lalu muat ulang."; }
+      if (st === "selesai" && !ditolak.length) tutupIt = setTimeout(function () { it.hidden = true; }, 2500);
+    });
+    else tutupIt = setTimeout(function () { it.hidden = true; }, 8000);
+  }
   document.getElementById("jalurX").onclick = function () { jl.hidden = true; clearTimeout(tJ); };
   muat();
 })();
