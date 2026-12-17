@@ -186,12 +186,12 @@
       vFrame = document.createElement("iframe");
       // Izin kamera, mikrofon, lokasi, dll. diteruskan ke sub-aplikasi (browser tetap menanyakan ke pengguna).
       vFrame.title = "Sub-aplikasi"; vFrame.allow = "camera *; microphone *; geolocation *; clipboard-write *; fullscreen *; web-share *; display-capture *; autoplay *; local-network *; loopback-network *; local-network-access *"; vFrame.allowFullscreen = true;
-      vFrame.addEventListener("load", () => { vSiap = true; if (!vIzin) { clearTimeout(hintT); vHint.hidden = true; } vProg.hidden = true; vUlang.classList.remove("putar"); setTimeout(() => vLoad.hidden = true, 200); });
+      vFrame.addEventListener("load", () => { vSiap = true; if (!vTolak) { clearTimeout(hintT); vHint.hidden = true; } vProg.hidden = true; vUlang.classList.remove("putar"); setTimeout(() => vLoad.hidden = true, 200); });
       vLoad.hidden = false;
       vFrame.src = url; vWrap.prepend(vFrame);
     }
     /* v53: "Buka di browser" untuk app ber-SSO meminta tiket masuk baru ke portal, lalu membuka app.html#kode di tab baru. */
-    let vSso = "", portalWin = null, vSiap = false, vIzin = "";
+    let vSso = "", portalWin = null, vSiap = false, vIzin = "", vTolak = false;
     function bukaLuar(e) {
       if (!vSso || !portalWin) return;
       e.preventDefault();
@@ -242,16 +242,17 @@
       document.getElementById("vHintLuar").href = asli || url;
       vHint.hidden = true; vHint.style.opacity = 1; clearTimeout(hintT);
       document.getElementById("vHintTeks").textContent = izin
-        ? "Aplikasi ini memakai " + izin + ". Saat diminta, pilih Izinkan. Bila tidak muncul atau gagal, ketuk"
+        ? "Halaman belum tampil atau izin tidak muncul? Ketuk"
         : "Halaman kosong atau minta login terus? Ketuk";
       /* v63: petunjuk "Buka di browser" hanya muncul bila app belum termuat setelah 12 detik (atau untuk app yang butuh izin perangkat). */
-      vSiap = false; vIzin = izin || "";
+      vSiap = false; vIzin = izin || ""; vTolak = false;
       /* Bingkai v13: izin perangkat diminta langsung di halaman GitHub (asal utama) saat app dibuka, sekali per sesi per app. */
       if (izin) { let sk = "izin-" + String(url).slice(-40), sudah = false; try { sudah = !!sessionStorage.getItem(sk); sessionStorage.setItem(sk, "1"); } catch (x) {}
         const NAMA = { geolocation: "lokasi", camera: "kamera", microphone: "mikrofon" }, tolak = [];
         if (!sudah) mintaIzin(izin, (st, nm) => { if (st !== "ditolak") return; if (tolak.indexOf(NAMA[nm] || nm) < 0) tolak.push(NAMA[nm] || nm);
-          clearTimeout(hintT); document.getElementById("vHintTeks").textContent = "Izin " + tolak.join(" & ") + " ditolak. Ketuk ikon di kiri alamat › Izin › Izinkan, lalu muat ulang. Atau"; vHint.hidden = false; }); }
-      hintT = setTimeout(() => { if (!izin && vSiap) return; vHint.hidden = false; hintT = setTimeout(() => vHint.hidden = true, izin ? 10000 : 8000); }, izin ? 1500 : 12000);
+          vTolak = true; clearTimeout(hintT); document.getElementById("vHintTeks").textContent = "Izin " + tolak.join(" & ") + " ditolak. Ketuk ikon di kiri alamat › Izin › Izinkan, lalu muat ulang. Atau"; vHint.hidden = false; }); }
+      /* v64: petunjuk izin tidak lagi tampil tiap app dibuka; hanya muncul bila izin ditolak atau app belum termuat setelah 12 detik. */
+      hintT = setTimeout(() => { if (vSiap) return; vHint.hidden = false; hintT = setTimeout(() => vHint.hidden = true, 8000); }, 12000);
       viewer.hidden = false; vProg.hidden = false; pasangFrame(url);
       if (!history.state || !history.state.viewer) history.pushState({ viewer: 1 }, "");
     }
