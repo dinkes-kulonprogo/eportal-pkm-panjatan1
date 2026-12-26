@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>animasi3dpuskesmas · e-Portal Digital</title>
+<meta name="theme-color" content="#155e63">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../icons/icon-192.png">
+<!-- Dibuat otomatis oleh e-Portal (Admin > Aplikasi). Bingkai untuk app Apps Script: animasi3dpuskesmas. -->
+<style>
+:root{--b:#155e63}
+html,body{margin:0;height:100%;background:#f2f5f1;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}iframe.siap{opacity:1}
+.loader{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;color:#fff;
+  background:var(--b);background:linear-gradient(140deg,color-mix(in srgb,var(--b) 55%,#000),var(--b) 40%,color-mix(in srgb,var(--b) 70%,#fff));transition:opacity .4s,visibility .4s}
+.loader.hilang{opacity:0;visibility:hidden;pointer-events:none}
+.ld{position:relative;width:104px;height:104px;display:grid;place-items:center}
+.ld .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,#7fd1a0 75%,#e3a72f 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:spin 1s linear infinite}
+.ld .ring2{position:absolute;inset:12px;border-radius:50%;border:2px dashed rgba(255,255,255,.18);animation:spin 6s linear infinite reverse}
+.ld .lg{width:60px;height:60px;border-radius:19px;display:grid;place-items:center;font-size:32px;line-height:1;background:rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.3);animation:denyut 1.6s ease-in-out infinite}
+.ld .lg img{width:44px;height:44px;object-fit:contain}
+.ld .lg.duo{position:relative;font-size:22px}.ld .lg.duo img{position:absolute;width:33px;height:33px}.ld .lg.duo .a{left:7px;top:7px}.ld .lg.duo .b{right:7px;bottom:7px}
+@keyframes denyut{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-tx b{display:block;font-size:1.1rem;font-weight:800}.ld-tx small{display:block;margin-top:4px;opacity:.75;font-size:.85rem}
+.bar{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#7fd1a0,#e3a72f);animation:prog 1.2s ease-in-out infinite}
+@keyframes prog{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.loader a,.loader button{border-radius:999px;padding:10px 18px;background:#fff;color:var(--b);font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.loader .tb{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.loader button{background:rgba(255,255,255,.16);color:#fff}
+.jalur{position:fixed;z-index:3;left:12px;right:12px;margin:0 auto;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;
+  padding:6px 6px 6px 14px;border-radius:999px;background:rgba(20,30,24,.88);color:#fff;font-size:.82rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.jalur.izin{bottom:auto;top:calc(12px + env(safe-area-inset-top));z-index:4}.jalur.izin span{padding:4px 0}
+.jalur button{white-space:nowrap;flex:none;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--b)}.jalur button.x{background:transparent;color:#fff;padding:7px 9px}
+@media (prefers-reduced-motion: reduce){.ld .ring,.ld .ring2,.ld .lg,.bar i{animation:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="loader" id="muat">
+  <div class="ld"><span class="ring"></span><span class="ring2"></span><span class="lg"><img src="https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@1.1.0/assets/1f4f1.webp" alt="📱" onerror="this.replaceWith(this.alt)"></span></div>
+  <div class="ld-tx"><b>animasi3dpuskesmas</b><small>Puskesmas Panjatan I</small></div>
+  <div class="bar"><i></i></div>
+  <div class="tb"><a id="langsung" hidden target="_top" rel="noopener">Buka langsung</a><button type="button" id="gantiJalur" hidden>Coba jalur lain</button></div>
+</div>
+<div class="jalur" id="jalur" hidden><span>Tidak terbuka?</span><button type="button" id="jalurYa">Coba jalur lain</button><button type="button" class="x" id="jalurX" aria-label="Tutup">✕</button></div>
+<iframe id="app" title="animasi3dpuskesmas" allow="camera *; microphone *; geolocation *; clipboard-write *; fullscreen *; web-share *; display-capture *; autoplay *; local-network *; loopback-network *; local-network-access *" referrerpolicy="no-referrer"></iframe>
+<script>
+(function () {
+  var EXEC = "https://script.google.com/macros/s/AKfycby5vp7zi28XaRzpazfkT36lbe03LPzUrvtq5POQuCHo5kDFZycPrMXkAm0fnnxpGoVVww/exec";
+  var h = new URLSearchParams(location.hash.slice(1)), c = new URLSearchParams(location.search), t = h.get("sso") || c.get("sso") || "";
+  var q = /^[\w.-]{8,2000}$/.test(t) ? "?sso=" + t : "";
+  /* Tautan persetujuan dari WhatsApp (mis. SIGAP): ?setuju=<token> diteruskan ke app (tetap terbawa saat ganti jalur). */
+  var st = c.get("setuju") || h.get("setuju") || "", qs = /^(?:[\w=-]{8,400}\.[a-f0-9]{64}|[A-Za-z0-9]{12})$/.test(st) ? "setuju=" + st : "";
+  if (t || st) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+  /* Perangkat dengan beberapa akun Google kadang mendapat halaman "Maaf, file tidak dapat dibuka" (dialihkan ke /macros/u/1/).
+     Alamat https://script.google.com/a/~/macros/... melewati pemilihan akun dan dipakai LEBIH DULU. Alamat biasa hanya dipakai bila
+     pengguna memilih "Coba jalur lain" untuk app ini, atau bingkai portal di perangkat ini mendapati /a/~/ gagal. */
+  var ALT = EXEC.replace(/^https:[/][/]script[.]google[.]com[/]macros[/]/, "https:" + "//script.google.com/a/~/macros/");
+  var KUNCI = "eportal-alt-app-" + ((EXEC.match(/[/]s[/]([\w-]+)/) || [0, "x"])[1]).slice(-16);
+  function baca(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function biasaPortal() { var a = false, b = false; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i) || ""; if (k.indexOf("eportal-alt-") === 0 && k.indexOf("eportal-alt-app-") !== 0) { var v = localStorage.getItem(k); if (v === "1") a = true; if (v === "0") b = true; } } } catch (e) {} return b && !a; }
+  var pilih = baca(KUNCI), alt = ALT !== EXEC && (pilih === "1" || (pilih !== "0" && !biasaPortal()));
+  var app = document.getElementById("app"), l = document.getElementById("langsung"), gj = document.getElementById("gantiJalur"), jl = document.getElementById("jalur"), tJ = 0, siap = false;
+  function muat() {
+    var u = alt ? ALT : EXEC; l.href = u; siap = false; app.className = ""; document.getElementById("muat").className = "loader"; jl.hidden = true;
+    app.src = u + (q ? q + (qs ? "&" + qs : "") : (qs ? "?" + qs : "")); q = ""; /* tiket sso hanya sekali pakai */
+    setTimeout(function () { if (!siap) { l.hidden = false; gj.hidden = ALT === EXEC; } }, 12000);
+  }
+  function ganti() { alt = !alt; try { localStorage.setItem(KUNCI, alt ? "1" : "0"); } catch (e) {} app.src = "about:blank"; setTimeout(muat, 60); }
+  app.addEventListener("load", function () {
+    if (!app.src || app.src === "about:blank") return;
+    siap = true; app.className = "siap"; setTimeout(function () { document.getElementById("muat").className = "loader hilang"; }, 250);
+    /* Tawaran jalur lain: sebentar saja, sekali per sesi, dan tidak muncul lagi setelah pengguna memilih. */
+    var sk = "jalur-" + KUNCI, sudah = false; try { sudah = !!sessionStorage.getItem(sk); sessionStorage.setItem(sk, "1"); } catch (e) {}
+    if (ALT !== EXEC && baca(KUNCI) === null && !sudah) { clearTimeout(tJ); tJ = setTimeout(function () { jl.hidden = false; tJ = setTimeout(function () { jl.hidden = true; }, 9000); }, 2500); }
+  });
+  gj.onclick = ganti; document.getElementById("jalurYa").onclick = ganti;
+  var it = document.getElementById("izinTip"), tutupIt = 0;
+  if (it) { document.getElementById("izinX").onclick = function () { it.hidden = true; clearTimeout(tutupIt); };
+    var NAMA_IZIN = { geolocation: "lokasi", camera: "kamera", microphone: "mikrofon" }, ditolak = [];
+    /* v165: izin diminta langsung (sekali per sesi per app). Ditolak: petunjuk cara membuka izin, tetap tampil. */
+    function mintaIzin(izin, kabar) {
+      /* Minta izin perangkat langsung saat app dibuka (di halaman GitHub = asal utama), sesuai kolom Izin perangkat.
+         Hanya bila browser belum memutuskan ("prompt"); izin di asal utama berlaku juga untuk app di dalam bingkai. */
+      var t = String(izin || "").toLowerCase(), lok = t.indexOf("lokasi") >= 0, kam = t.indexOf("kamera") >= 0, mik = t.indexOf("mikrofon") >= 0;
+      function cek(nama, minta, lanjut) {
+        if (!navigator.permissions || !navigator.permissions.query) { minta(lanjut); return; }
+        navigator.permissions.query({ name: nama }).then(function (p) {
+          if (p.state === "granted") { lanjut(); return; }
+          if (p.state === "denied") { kabar("ditolak", nama); lanjut(); return; }
+          minta(lanjut);
+        }, function () { minta(lanjut); });
+      }
+      function media(lanjut) {
+        if (!(kam || mik) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { lanjut(); return; }
+        cek(kam ? "camera" : "microphone", function (l) {
+          navigator.mediaDevices.getUserMedia({ video: kam, audio: mik }).then(function (s) { s.getTracks().forEach(function (x) { x.stop(); }); l(); },
+            function (e) { if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) kabar("ditolak", kam ? "camera" : "microphone"); l(); });
+        }, lanjut);
+      }
+      function lokasi(lanjut) {
+        if (!lok || !navigator.geolocation) { lanjut(); return; }
+        cek("geolocation", function (l) {
+          navigator.geolocation.getCurrentPosition(function () { l(); }, function (e) { if (e && e.code === 1) kabar("ditolak", "geolocation"); l(); }, { timeout: 20000, maximumAge: 600000 });
+        }, lanjut);
+      }
+      if (!lok && !kam && !mik) return;
+      lokasi(function () { media(function () { kabar("selesai"); }); });
+    }
+    var skI = "izin-" + KUNCI, sudahI = false; try { sudahI = !!sessionStorage.getItem(skI); sessionStorage.setItem(skI, "1"); } catch (e) {}
+    if (!sudahI) mintaIzin("", function (st, nm) {
+      if (st === "ditolak") { if (ditolak.indexOf(NAMA_IZIN[nm] || nm) < 0) ditolak.push(NAMA_IZIN[nm] || nm); clearTimeout(tutupIt); it.hidden = false;
+        document.getElementById("izinTeks").textContent = "Izin " + ditolak.join(" & ") + " ditolak. Ketuk ikon di kiri alamat (gembok/setelan) › Izin › Izinkan, lalu muat ulang."; }
+      if (st === "selesai" && !ditolak.length) tutupIt = setTimeout(function () { it.hidden = true; }, 2500);
+    });
+    else tutupIt = setTimeout(function () { it.hidden = true; }, 8000);
+  }
+  document.getElementById("jalurX").onclick = function () { jl.hidden = true; clearTimeout(tJ); };
+  muat();
+})();
+</script>
+</body>
+</html>
