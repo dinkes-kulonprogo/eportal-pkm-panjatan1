@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ucapan akhir tahun</title>
-<meta name="claude:search" content="Kartu ucapan akhir tahun satu layar dari Puskesmas Panjatan I dengan nama penerima yang diambil dari alamat halaman. Bagian atas hijau tua, bagian bawah putih bersih dengan aksen emas dan koral, tulisan PANJATAN I yang digambar garis demi garis, sosok emas yang memanjat huruf dan mengibarkan bendera 2027, gunungan, kembang api, doa yang umum untuk semua agama, dan pantun lucu. New year greeting card.">
+<meta name="claude:search" content="Kartu ucapan akhir tahun satu layar dari Puskesmas Panjatan I dengan nama penerima yang diambil dari alamat halaman. Bagian atas hijau tua, bagian bawah putih bersih dengan aksen emas dan koral, tulisan PANJATAN I yang digambar garis demi garis, sosok emas yang memanjat huruf dan mengibarkan bendera 2027, turun dengan payung, dan berjalan di atas bukit, gunungan, kembang api, doa yang umum untuk semua agama, dan pantun lucu. New year greeting card.">
 <meta property="og:title" content="Ada ucapan akhir tahun buat kamu">
 <meta property="og:description" content="Dari Puskesmas Panjatan I. Ketuk untuk membuka.">
 <meta name="theme-color" content="#0a3f34">
@@ -27,7 +27,7 @@ body{margin:0;color-scheme:light;background:var(--putih);color:var(--teks);font:
 #langit{position:absolute;z-index:3;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* Tulisan PANJATAN I: digambar di tengah layar, lalu naik ke atas */
-.merek{position:relative;z-index:5;width:min(100%,500px);margin-top:18px;flex:none;animation:keatas 2.7s cubic-bezier(.7,0,.15,1) backwards}
+.merek{position:relative;z-index:5;pointer-events:none;width:min(100%,500px);margin-top:18px;flex:none;animation:keatas 2.7s cubic-bezier(.7,0,.15,1) backwards}
 .merek svg{display:block;width:100%;height:auto;overflow:visible}
 @keyframes keatas{0%,62%{transform:translateY(32svh)}100%{transform:none}}
 .huruf-merek path{fill:none;stroke:var(--putih);stroke-width:30;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1.02;animation:tulis .75s cubic-bezier(.5,0,.2,1) calc(.15s + var(--i)*.11s) backwards}
@@ -35,6 +35,7 @@ body{margin:0;color-scheme:light;background:var(--putih);color:var(--teks);font:
 @keyframes tulis{from{stroke-dashoffset:1.02;opacity:0}12%{opacity:1}to{stroke-dashoffset:0}}
 .merek text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700}
 .pemanjat{fill:none;stroke:var(--emas);stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.pemanjat.tepi{stroke:var(--hijau);stroke-width:26}
 .cakep{opacity:0;transform-origin:1290px 90px}
 .cakep.tampil{opacity:1}
 .cakep.sahut{animation:sahut 2.6s cubic-bezier(.2,1.5,.4,1) 1.9s both}
@@ -121,7 +122,9 @@ button[hidden]{display:none}
         <path pathLength="1" style="--i:8" d="M1469 210v177"/>
       </g>
       <g id="bendera" opacity="0"><path id="tiang" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path id="kain" fill="#fff"/><text id="angka" text-anchor="middle" font-size="58" fill="#c93a22">2027</text></g>
-      <g id="pemanjat" opacity="0"><path class="pemanjat" id="badan"/><circle id="kepala" r="17" fill="#ffc22e"/></g>
+      <g id="payung" opacity="0"><path fill="none" stroke="#e8a93a" stroke-width="4" d="M-66-128L-20-72M66-128L20-72M0-130V-76"/><path fill="#ff6b4a" d="M-68-126Q-62-206 0-206T68-126Q45-144 23-126Q0-144-23-126Q-45-144-68-126z"/><path fill="#ffc22e" d="M-23-126Q-26-190 0-206Q26-190 23-126Q0-144-23-126z"/></g>
+      <g id="sapaan" opacity="0"><path fill="#ff6b4a" d="M12-17h84a11 11 0 0111 11v10a11 11 0 01-11 11H12A11 11 0 011 4L-7 0 1-5A11 11 0 0112-17z"/><text x="54" y="4.500" text-anchor="middle" font-size="15" fill="#0a3f34">Semangat!</text></g>
+      <g id="pemanjat" opacity="0"><path class="pemanjat tepi" id="tepi"/><circle id="kepala" r="17" fill="#ffc22e" stroke="#0a3f34" stroke-width="13" paint-order="stroke"/><path class="pemanjat" id="badan"/></g>
       <g class="cakep" id="cakep"><path fill="#ff6b4a" d="M1010-14h232a24 24 0 0124 24v52a24 24 0 01-24 24h-10l34 30-78-30h-178a24 24 0 01-24-24V10a24 24 0 0124-24z"/><text x="1126" y="57" text-anchor="middle" font-size="62" fill="#0a3f34">Cakep!</text></g>
     </svg>
   </div>
@@ -258,9 +261,11 @@ button[hidden]{display:none}
     const x1 = x + Math.sin(a) * p, y1 = y + Math.cos(a) * p;
     return `M${x} ${y}L${x1.toFixed(1)} ${y1.toFixed(1)}L${(x1 + Math.sin(b) * q).toFixed(1)} ${(y1 + Math.cos(b) * q).toFixed(1)}`;
   };
-  function lukis(x, y, s) { // x, y = pinggul
+  function lukis(x, y, s, letak) { // x, y = pinggul
+    $('pemanjat').setAttribute('transform', letak || '');
     const bx = x + (s.condong || 0) * 38, by = y - 38;
-    $('badan').setAttribute('d', `M${x} ${y}L${bx} ${by}` + ruas(x, y, ...s.kaki1) + ruas(x, y, ...s.kaki2) + ruas(bx, by + 4, ...s.lengan1) + ruas(bx, by + 4, ...s.lengan2));
+    const d = `M${x} ${y}L${bx} ${by}` + ruas(x, y, ...s.kaki1) + ruas(x, y, ...s.kaki2) + ruas(bx, by + 4, ...s.lengan1) + ruas(bx, by + 4, ...s.lengan2);
+    $('badan').setAttribute('d', d); $('tepi').setAttribute('d', d);
     $('kepala').setAttribute('cx', bx + (s.condong || 0) * 14); $('kepala').setAttribute('cy', by - 24);
   }
   const lari = f => {
@@ -283,10 +288,52 @@ button[hidden]{display:none}
       lukis(1469, y, { kaki1: [-0.32, 25, -0.05, 25], kaki2: [0.32, 25, 0.05, 25], lengan1: [-1.95, 20, -2.55, 20], lengan2: [1.9 + w, 20, 2.45 + w * 1.6, 20] });
       bendera(1439, y - 58, t, Math.min(1, t * 2.4) * Math.min(1, (7 - t) * 2.5));
     } },
-    { lama: 0.8, main(u) { lukis(1469 + 60 * u, PUNCAK - KAKI - Math.sin(u * 2.2) * 70 + u * u * 190, lari(2)); $('pemanjat').setAttribute('opacity', 1 - u); } },
-    { lama: 0.9, main() { $('pemanjat').setAttribute('opacity', 0); } }
+    // Melayang turun dengan payung sampai ke bukit
+    { lama: 3.6, main(u, t) {
+      const m = ukuran(), h = halus(u), xI = m.x(1469), yI = m.y(PUNCAK - KAKI), xT = mendarat(m), yT = m.tanah(xT) - KAKI * besar();
+      const x = xI + (xT - xI) * h + Math.sin(t * 2.6) * 7 * (1 - u), y = yI - Math.sin(Math.min(1, u * 4) * Math.PI) * 14 + (yT - yI) * u * u * (1.6 - 0.6 * u);
+      const sk = m.k + (besar() - m.k) * Math.min(1, u * 2.5), letak = m.letak(x, y, sk, 1, Math.sin(t * 2.6 + 1) * 7 * (1 - u)), g = Math.sin(t * 5) * 0.16;
+      lukis(0, 0, { kaki1: [-0.3 + g, 25, -0.5 + g, 25], kaki2: [0.25 + g, 25, 0.05 + g, 25], lengan1: [-2.6, 20, -2.7, 20], lengan2: [2.6, 20, 2.7, 20] }, letak);
+      $('payung').setAttribute('transform', letak);
+      $('payung').setAttribute('opacity', Math.min(1, u * 9) * Math.min(1, (1 - u) * 14));
+    } },
+    // Jalan menyusuri bukit
+    { get lama() { return (mendarat(ukuran()) - lebar * 0.42) / laju(); }, main(u, t) { jalan(mendarat(ukuran()) - laju() * t, t); } },
+    // Berhenti, menghadap ke depan, melambai
+    { lama: 2.8, main(u, t) {
+      const m = ukuran(), x = lebar * 0.42 - lebar / 14 * t, y = m.tanah(x) - KAKI * besar(), w = Math.sin(t * 11) * 0.45;
+      lukis(0, 0, { kaki1: [-0.22, 25, -0.05, 25], kaki2: [0.22, 25, 0.05, 25], lengan1: [-0.5, 19, 0.35, 18], lengan2: [2.1, 20, 2.75 + w, 20] }, m.letak(x, y, besar(), 1));
+      $('sapaan').setAttribute('transform', m.letak(x + 17 * besar() / 0.38 + 6, y - 58 * besar(), 1, 1));
+      $('sapaan').setAttribute('opacity', Math.min(1, t * 5) * Math.min(1, (2.8 - t) * 5));
+    } },
+    { get lama() { return (lebar * 0.22 + 50) / laju(); }, main(u, t) { jalan(lebar * 0.22 - laju() * t, t); } },
+    { lama: 0.7, main() { $('pemanjat').setAttribute('opacity', 0); } }
   ];
   const SORAK = 9;
+
+  // Di luar tulisan, posisinya dihitung dalam piksel layar lalu diubah ke satuan gambar
+  const elMerek = document.querySelector('.merek svg'), elBukit = document.querySelector('.bukit svg:last-child');
+  const besar = () => lebar < 600 ? 0.38 : 0.5;                     // besar tubuh di bukit
+  const langkahKaki = () => Math.min(lebar / 9, 62);                // kecepatan jalan, piksel per detik
+  const laju = () => lebar / 14 + langkahKaki();                    // bukitnya sendiri mengalir ke kiri
+  const mendarat = m => Math.min(m.x(1469) + lebar * 0.05, lebar - 30);
+  function ukuran() {
+    const k0 = kartu.getBoundingClientRect(), r = elMerek.getBoundingClientRect(), k = r.width / 1422, l = r.left - k0.left, a = r.top - k0.top;
+    return {
+      k, x: x => l + (x - 70) * k, y: y => a + (y + 24) * k,
+      letak: (x, y, sk, arah, putar) => `translate(${((x - l) / k + 70).toFixed(1)} ${((y - a) / k - 24).toFixed(1)}) rotate(${(putar || 0).toFixed(1)}) scale(${(arah * sk / k).toFixed(3)} ${(sk / k).toFixed(3)})`,
+      tanah(x) { // tinggi permukaan bukit terdepan di titik x
+        const b = elBukit.getBoundingClientRect(), f = (((x + k0.left - b.left) / b.width * 4) % 1 + 1) % 1, p = (f * 2) % 1;
+        return b.top - k0.top + b.height * (50 + (f < 0.5 ? -1 : 1) * 140 * p * (1 - p)) / 100;
+      }
+    };
+  }
+  function jalan(x, t) {
+    const m = ukuran(), f = langkahKaki() * t / (11 * besar() / 0.38), a = Math.sin(f), b = Math.cos(f);
+    lukis(0, 0, { condong: 0.1, kaki1: [a * 0.55, 25, a * 0.55 - 0.25 - 0.25 * b, 25], kaki2: [-a * 0.55, 25, -a * 0.55 - 0.25 + 0.25 * b, 25], lengan1: [-a * 0.6, 19, -a * 0.6 + 0.5, 18], lengan2: [a * 0.6, 19, a * 0.6 + 0.5, 18] },
+      m.letak(x, m.tanah(x) - KAKI * besar() + 1 - Math.abs(b) * 1.5, besar(), -1));
+  }
+  function rapikan() { ['bendera', 'payung', 'sapaan'].forEach(id => $(id).setAttribute('opacity', 0)); }
   function lompat(a, b) {
     return { lama: 0.62, main(u) {
       if (u < 0.18) return lukis(a, PUNCAK - KAKI + 12 * Math.sin(u / 0.18 * Math.PI), { condong: 0.2, kaki1: [0.55, 25, -0.45, 25], kaki2: [0.35, 25, -0.5, 25], lengan1: [-0.8, 19, -0.6, 18], lengan2: [-0.6, 19, -0.4, 18] });
@@ -310,7 +357,7 @@ button[hidden]{display:none}
     luncurkan(lebar * 0.1, y + tinggi * 0.16);
   }
   function berdoa() {
-    $('pemanjat').setAttribute('opacity', 1); $('bendera').setAttribute('opacity', 0);
+    rapikan(); $('pemanjat').setAttribute('opacity', 1);
     lukis(1469, PUNCAK - KAKI, { condong: -0.16, kaki1: [-0.14, 25, -0.06, 25], kaki2: [0.14, 25, 0.06, 25], lengan1: [-0.15, 17, -2.1, 19], lengan2: [0.25, 17, -1.95, 24] });
   }
   function gerakPemanjat(dt) {
@@ -319,7 +366,7 @@ button[hidden]{display:none}
     if (jam < 0) return;
     while (jam >= BABAK[babak].lama) {
       jam -= BABAK[babak].lama;
-      if (babak === SORAK) $('bendera').setAttribute('opacity', 0);
+      rapikan();
       babak = (babak + 1) % BABAK.length; nyala = 0;
     }
     if (babak === 0) $('pemanjat').setAttribute('opacity', Math.min(1, jam * 4));
@@ -327,7 +374,7 @@ button[hidden]{display:none}
     BABAK[babak].main(jam / BABAK[babak].lama, jam);
   }
   function kePuncak() { // dipakai saat pantun dibuka, supaya ia yang menyahut "Cakep!"
-    babak = SORAK; jam = 0.5; nyala = 1;
+    rapikan(); babak = SORAK; jam = 0.5; nyala = 1;
     $('pemanjat').setAttribute('opacity', 1);
   }
 
